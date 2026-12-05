@@ -1,0 +1,172 @@
+/* Hanging content: small paper cards on pencil strings, and the words that come in beside them.
+   Cards are drawn at 100px per world unit and scaled by script; text is in real screen pixels. */
+
+.hang {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	display: none;
+	pointer-events: none;
+	z-index: 1;
+	transform-origin: 0 0;
+	will-change: transform, opacity;
+}
+.hang.live { display: block; }
+.hang.focus { z-index: 3; }
+.hang .sway {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	transform-origin: 0 0;
+}
+.hang .string {
+	position: absolute;
+	left: -0.5px;
+	top: 0;
+	width: 1px;
+	background: #55585e;
+	opacity: 0.8;
+}
+.hang .knot {
+	position: absolute;
+	left: -3px;
+	top: -3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #55585e;
+	opacity: 0.7;
+}
+.hang .card {
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: auto;
+	cursor: pointer;
+	isolation: isolate;
+	background: #f3f0ea;
+	border: 1px solid rgba(85, 88, 94, 0.75);
+	padding: 6px;
+	border-radius: 2px;
+	box-shadow: 0 6px 14px -6px rgba(60, 62, 70, 0.35);
+	outline-offset: 4px;
+}
+.hang.faint .card { pointer-events: none; }
+.hang.focus .card { cursor: default; }
+.hang .card:focus-visible { outline: 2px solid #55585e; }
+.hang .pic {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #e9e4d9;
+}
+.hang .pic img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	mix-blend-mode: multiply;
+	filter: saturate(0.78) contrast(0.9) sepia(0.14);
+}
+/* a faint wash over the picture so it settles into the paper */
+.hang .pic::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse at 50% 40%, rgba(243, 240, 234, 0) 55%, rgba(243, 240, 234, 0.45) 100%);
+	pointer-events: none;
+}
+.hang .tag {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	text-align: center;
+	font: italic 24px/1.25 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	color: #3d4046;
+}
+.hang .extra {
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.5s ease;
+}
+.hang.focus .extra { opacity: 1; }
+.hang .extra .card { pointer-events: none; padding: 4px; }
+
+.hang-text {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	display: none;
+	z-index: 4;
+	pointer-events: none;
+}
+.hang-text.live { display: block; }
+.hang-text .in {
+	position: absolute;
+	box-sizing: border-box;
+	width: var(--w, 330px);
+	padding: 10px 14px 12px;
+	isolation: isolate;
+	color: #2f3237;
+	font: 15px/1.45 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	text-shadow: 0 0 5px #f3f0ea, 0 0 10px #f3f0ea;
+}
+.hang-text .in::before {
+	content: '';
+	position: absolute;
+	inset: -14px;
+	z-index: -1;
+	border-radius: 34px;
+	background: rgba(243, 240, 234, 0.86);
+	filter: blur(13px);
+}
+.hang-text.on .in { pointer-events: auto; }
+.hang-text.right .in { transform: translate(0, -50%); }
+.hang-text.left .in { transform: translate(-100%, -50%); }
+.hang-text.below .in { transform: translate(-50%, 0); }
+.hang-text .kind {
+	margin: 0 0 2px;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #5a5d63;
+}
+.hang-text h2 {
+	margin: 0 0 4px;
+	font-size: 21px;
+	line-height: 1.22;
+	font-weight: 600;
+	color: #25272b;
+}
+.hang-text p { margin: 0 0 8px; font-size: 15px; }
+.hang-text .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+.hang-text a {
+	color: #2f4f6f;
+	font-style: italic;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.hang-text a:hover, .hang-text a:focus-visible { color: #14283c; }
+.hang-text.below .in { font-size: 14px; }
+.hang-text.below p:not(.kind) {
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.hang-text.below h2 { font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.hang .extra { transition: none; }
+}

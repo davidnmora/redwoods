@@ -362,7 +362,8 @@ void main() {
 	float veil = clamp(uVeil.x * (rise * (0.75 + 0.5 * billow) + 0.35 * smoothstep(0.45, 0.8, wisps) * billow), 0.0, 1.0);
 	veil *= 1.0 - aux.b * aux.a;
 	density *= 1.0 - veil;
-	color *= mix(vec3(1.0), pigment, clamp(density, 0.0, 1.0) * uWash);
+	// (whatever stands clear keeps its full strength when the rest of the picture is quietened)
+	color *= mix(vec3(1.0), pigment, clamp(density, 0.0, 1.0) * mix(uWash, 1.0, aux.b * aux.a));
 
 	// The pencil. Drawn slightly off-register from the paint, pressing harder in places.
 	vec2 drift = vec2(fbm(css * 0.008 + 21.0), fbm(css * 0.008 + 27.0)) - 0.5;

@@ -107,8 +107,12 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       first input
 
 ### 4. Content
-- [~] Hanging items and arriving at one (framing, text around it, quietening the rest, deep
-      links): in progress in `src/world/hangings.ts`, as DOM cards over the painting
+- [x] Hanging items, first pass (`src/world/hangings.ts`): every item is a card on a string under
+      a limb of its tree (DOM over the painting, multiply-blended). Arriving focuses it: the card
+      grows, title / blurb / links appear beside it (below it on a phone), the view frames it and
+      the painting fades back. Tap a card to send the squirrel; `#item-id` deep links.
+      Next: cards overlap in the crowded YouTube trees; unfocused cards are faint; untested by
+      hand: deep link on load, tap-to-go, real touch.
 - [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 
