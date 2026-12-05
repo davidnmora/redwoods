@@ -119,8 +119,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [x] Collaborators (`people` and `with` in the content file; `src/world/friends.ts`): each tagged
       person is a squirrel with its own coat and a name above it. It waits by the nearest piece it
       helped make, follows you round that tree if you pass close, and catches you up at another
-      piece of theirs. Next: following is only as good as the greedy autopilot; a person's `url`
-      is stored but not shown; Eleanor Collier is listed but not yet tagged on anything.
+      piece of theirs. Next: following is only as good as the greedy autopilot; Eleanor Collier has no site linked yet.
 - [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 

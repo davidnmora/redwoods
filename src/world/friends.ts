@@ -117,9 +117,15 @@ export function createFriends(ctx: FriendsContext) {
 		const tail = ctx.painter.createPainted(model.tail, { clear: true });
 		ctx.stage.add(body);
 		ctx.stage.add(tail);
-		const label = document.createElement('div');
+		// the name, a link to their own site where there is one
+		const label = document.createElement(person.url ? 'a' : 'div');
 		label.className = 'friend-name';
 		label.textContent = person.name;
+		if (label instanceof HTMLAnchorElement && person.url) {
+			label.href = person.url;
+			label.target = '_blank';
+			label.rel = 'noopener';
+		}
 		ctx.host.appendChild(label);
 		const friend: Friend = {
 			name: person.name,

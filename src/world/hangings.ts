@@ -306,10 +306,23 @@ export function createHangings(ctx: HangingsContext): Hangings {
 		el('p', 'kind', box).textContent = meta;
 		el('h2', undefined, box).textContent = h.item.title;
 		if (h.item.blurb) el('p', undefined, box).textContent = h.item.blurb;
-		const names = (h.item.with ?? [])
-			.map((id) => ctx.forest.people?.find((person) => person.id === id)?.name)
-			.filter(Boolean);
-		if (names.length > 0) el('p', 'with', box).textContent = `made with ${names.join(' & ')}`;
+		const people = (h.item.with ?? [])
+			.map((id) => ctx.forest.people?.find((person) => person.id === id))
+			.filter((person) => person !== undefined);
+		if (people.length > 0) {
+			const line = el('p', 'with', box);
+			line.append('made with ');
+			people.forEach((person, i) => {
+				if (i > 0) line.append(i === people.length - 1 ? ' & ' : ', ');
+				if (person.url) {
+					const a = el('a', undefined, line);
+					a.href = person.url;
+					a.target = '_blank';
+					a.rel = 'noopener';
+					a.textContent = person.name;
+				} else line.append(person.name);
+			});
+		}
 		if (h.item.links.length > 0) {
 			const list = el('ul', 'links', box);
 			for (const link of h.item.links) {

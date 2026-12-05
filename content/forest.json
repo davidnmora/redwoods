@@ -37,15 +37,18 @@
 		},
 		{
 			"id": "michelle-jia",
-			"name": "Michelle Jia"
+			"name": "Michelle Jia",
+			"url": "https://mixue.mmm.page/sundogg"
 		},
 		{
 			"id": "michelle-pera-mcghee",
-			"name": "Michelle Pera-McGhee"
+			"name": "Michelle Pera-McGhee",
+			"url": "https://mmcghee18.github.io/"
 		},
 		{
 			"id": "vishesh-gupta",
-			"name": "Vishesh Gupta"
+			"name": "Vishesh Gupta",
+			"url": "https://www.linkedin.com/in/vshesh/"
 		}
 	],
 	"groves": [
@@ -70,6 +73,7 @@
 							"title": "love songs in pop music",
 							"blurb": "an interactive, data-driven essay on love songs in pop music, published with The Pudding.",
 							"with": [
+								"eleanor-collier",
 								"michelle-jia"
 							],
 							"date": "2024-11",
