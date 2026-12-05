@@ -35,6 +35,9 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
   at once: a thin one between the camera and the scene, and one that moves between the trees in
   depth. All of it moving very slowly.
 
+- **Motion:** as little swaying as possible, to avoid motion sickness. Things move because the
+  squirrel touched them, and settle quickly.
+
 ## Decisions
 
 | Topic | Decision |
@@ -142,4 +145,5 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: YouTube grove regrouped to the owner's own channel sections (4 trees + "more videos"). Cards swing only when the squirrel disturbs them; tree sway cut to a quarter.
 - 2026-12-05: Reference photos in. Bark reworked, families clustered, fog reshaped (ceiling + sheets, slow).

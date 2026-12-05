@@ -278,7 +278,7 @@ function frame(t: number) {
 	}
 	const distance = viewHeight / 2 / Math.tan((camera.fov * Math.PI) / 360);
 	// "Gently 3D": the view swings a few degrees with the travel, never more.
-	yaw += (Math.max(-1, Math.min(1, squirrel.vx / motion.run)) * 0.09 - yaw) * Math.min(1, dt * 1.5);
+	yaw += (Math.max(-1, Math.min(1, squirrel.vx / motion.run)) * 0.05 - yaw) * Math.min(1, dt * 1.2);
 	camera.position.set(focus.x + Math.sin(yaw) * distance, focus.y + 1.5, Math.cos(yaw) * distance);
 	camera.lookAt(focus.x, focus.y, 0);
 

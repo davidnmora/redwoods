@@ -138,9 +138,9 @@
 			},
 			"trees": [
 				{
-					"id": "data-and-systems",
-					"title": "data and systems",
-					"blurb": "seeing numbers, maps and systems.",
+					"id": "data-comedy",
+					"title": "data comedy",
+					"blurb": "",
 					"items": [
 						{
 							"id": "yt-pagllj1sr50",
@@ -168,34 +168,6 @@
 							"meta": {
 								"views": "3.5K",
 								"duration": "2:30"
-							}
-						},
-						{
-							"id": "yt-lrvcz7yozko",
-							"kind": "video",
-							"title": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=lRVcZ7YozKo"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/lRVcZ7YozKo/hqdefault.jpg",
-									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
-								},
-								{
-									"type": "youtube",
-									"src": "lRVcZ7YozKo",
-									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
-								}
-							],
-							"meta": {
-								"views": "2.3K",
-								"duration": "4:57"
 							}
 						},
 						{
@@ -255,34 +227,6 @@
 							}
 						},
 						{
-							"id": "yt-de3dvj5azes",
-							"kind": "video",
-							"title": "The HOLE in our information (why I'm on youtube)",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=de3dvJ5AZes"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/de3dvJ5AZes/hqdefault.jpg",
-									"alt": "The HOLE in our information (why I'm on youtube)"
-								},
-								{
-									"type": "youtube",
-									"src": "de3dvJ5AZes",
-									"alt": "The HOLE in our information (why I'm on youtube)"
-								}
-							],
-							"meta": {
-								"views": "442",
-								"duration": "1:43"
-							}
-						},
-						{
 							"id": "yt-uzrcbl7x6sy",
 							"kind": "short",
 							"title": "true size of texas #maps #texas #geography",
@@ -308,241 +252,14 @@
 							"meta": {
 								"views": "52K"
 							}
-						},
-						{
-							"id": "yt-oiqwmknn9p8",
-							"kind": "short",
-							"title": "meat industry olympics. chart: Nathan Yau on FlowingData",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/shorts/oiqwMKnn9P8"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/oiqwMKnn9P8/hqdefault.jpg",
-									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
-								},
-								{
-									"type": "youtube",
-									"src": "oiqwMKnn9P8",
-									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
-								}
-							],
-							"meta": {
-								"views": "785"
-							}
-						},
-						{
-							"id": "yt-2zcwfrkofba",
-							"kind": "short",
-							"title": "Proof Vox animators are genius #shorts",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/shorts/2ZCwFRKofbA"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/2ZCwFRKofbA/hqdefault.jpg",
-									"alt": "Proof Vox animators are genius #shorts"
-								},
-								{
-									"type": "youtube",
-									"src": "2ZCwFRKofbA",
-									"alt": "Proof Vox animators are genius #shorts"
-								}
-							],
-							"meta": {
-								"views": "36K"
-							}
 						}
 					]
 				},
 				{
-					"id": "music-and-sound",
-					"title": "music and sound",
-					"blurb": "why songs do what they do.",
+					"id": "the-structures-of-creativity",
+					"title": "the structures of creativity",
+					"blurb": "",
 					"items": [
-						{
-							"id": "yt-wvn9-swvmjm",
-							"kind": "video",
-							"title": "The WEIRD Story of Ugly Notes in Pop Songs",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=wvn9-swvmJM"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/wvn9-swvmJM/hqdefault.jpg",
-									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
-								},
-								{
-									"type": "youtube",
-									"src": "wvn9-swvmJM",
-									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
-								}
-							],
-							"meta": {
-								"views": "3.2K",
-								"duration": "5:28"
-							}
-						},
-						{
-							"id": "yt-knt97rrpllc",
-							"kind": "video",
-							"title": "The Music Theory Behind Billie Eilish’s Emotional Songs",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=kNt97RrPllc"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/kNt97RrPllc/hqdefault.jpg",
-									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
-								},
-								{
-									"type": "youtube",
-									"src": "kNt97RrPllc",
-									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
-								}
-							],
-							"meta": {
-								"views": "11K",
-								"duration": "6:19"
-							}
-						},
-						{
-							"id": "yt-2zgfclq3hp8",
-							"kind": "short",
-							"title": "Why these 3 chords create *Instant* nostalgia",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/shorts/2zgfclq3hP8"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/2zgfclq3hP8/hqdefault.jpg",
-									"alt": "Why these 3 chords create *Instant* nostalgia"
-								},
-								{
-									"type": "youtube",
-									"src": "2zgfclq3hP8",
-									"alt": "Why these 3 chords create *Instant* nostalgia"
-								}
-							],
-							"meta": {
-								"views": "23K"
-							}
-						},
-						{
-							"id": "yt-faf5ami5hcg",
-							"kind": "short",
-							"title": "Olivia Rodrigo didn't WRITE drivers license",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/shorts/fAF5AMI5Hcg"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/fAF5AMI5Hcg/hqdefault.jpg",
-									"alt": "Olivia Rodrigo didn't WRITE drivers license"
-								},
-								{
-									"type": "youtube",
-									"src": "fAF5AMI5Hcg",
-									"alt": "Olivia Rodrigo didn't WRITE drivers license"
-								}
-							],
-							"meta": {
-								"views": "3.5K"
-							}
-						},
-						{
-							"id": "yt-6qxd7yv4pzg",
-							"kind": "video",
-							"title": "why drivers license hits different, visualized",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=6qxD7yV4pZg"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/6qxD7yV4pZg/hqdefault.jpg",
-									"alt": "why drivers license hits different, visualized"
-								},
-								{
-									"type": "youtube",
-									"src": "6qxD7yV4pZg",
-									"alt": "why drivers license hits different, visualized"
-								}
-							],
-							"meta": {
-								"views": "2.9K",
-								"duration": "8:30"
-							}
-						}
-					]
-				},
-				{
-					"id": "creators-and-storytelling",
-					"title": "creators and storytelling",
-					"blurb": "how the people who make things tell their stories.",
-					"items": [
-						{
-							"id": "yt-k7elvnw2frw",
-							"kind": "video",
-							"title": "and nobody got hurt",
-							"blurb": "",
-							"links": [
-								{
-									"label": "watch on YouTube",
-									"url": "https://www.youtube.com/watch?v=K7elVnw2fRw"
-								}
-							],
-							"media": [
-								{
-									"type": "image",
-									"src": "https://i.ytimg.com/vi/K7elVnw2fRw/hqdefault.jpg",
-									"alt": "and nobody got hurt"
-								},
-								{
-									"type": "youtube",
-									"src": "K7elVnw2fRw",
-									"alt": "and nobody got hurt"
-								}
-							],
-							"meta": {
-								"views": "448",
-								"duration": "2:09"
-							}
-						},
 						{
 							"id": "yt-xuaysx7kzeu",
 							"kind": "video",
@@ -600,6 +317,33 @@
 							}
 						},
 						{
+							"id": "yt-2zcwfrkofba",
+							"kind": "short",
+							"title": "Proof Vox animators are genius #shorts",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/2ZCwFRKofbA"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/2ZCwFRKofbA/hqdefault.jpg",
+									"alt": "Proof Vox animators are genius #shorts"
+								},
+								{
+									"type": "youtube",
+									"src": "2ZCwFRKofbA",
+									"alt": "Proof Vox animators are genius #shorts"
+								}
+							],
+							"meta": {
+								"views": "36K"
+							}
+						},
+						{
 							"id": "yt-8zi4bnc4u4c",
 							"kind": "video",
 							"title": "Why Casey Neistat’s Story Formula is So Dangerous",
@@ -625,6 +369,276 @@
 							"meta": {
 								"views": "9.7K",
 								"duration": "6:52"
+							}
+						},
+						{
+							"id": "yt-lrvcz7yozko",
+							"kind": "video",
+							"title": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=lRVcZ7YozKo"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/lRVcZ7YozKo/hqdefault.jpg",
+									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
+								},
+								{
+									"type": "youtube",
+									"src": "lRVcZ7YozKo",
+									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
+								}
+							],
+							"meta": {
+								"views": "2.3K",
+								"duration": "4:57"
+							}
+						}
+					]
+				},
+				{
+					"id": "the-structure-behind-music",
+					"title": "the structure behind music",
+					"blurb": "",
+					"items": [
+						{
+							"id": "yt-knt97rrpllc",
+							"kind": "video",
+							"title": "The Music Theory Behind Billie Eilish’s Emotional Songs",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=kNt97RrPllc"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/kNt97RrPllc/hqdefault.jpg",
+									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
+								},
+								{
+									"type": "youtube",
+									"src": "kNt97RrPllc",
+									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
+								}
+							],
+							"meta": {
+								"views": "11K",
+								"duration": "6:19"
+							}
+						},
+						{
+							"id": "yt-wvn9-swvmjm",
+							"kind": "video",
+							"title": "The WEIRD Story of Ugly Notes in Pop Songs",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=wvn9-swvmJM"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/wvn9-swvmJM/hqdefault.jpg",
+									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
+								},
+								{
+									"type": "youtube",
+									"src": "wvn9-swvmJM",
+									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
+								}
+							],
+							"meta": {
+								"views": "3.2K",
+								"duration": "5:28"
+							}
+						},
+						{
+							"id": "yt-2zgfclq3hp8",
+							"kind": "short",
+							"title": "Why these 3 chords create *Instant* nostalgia",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/2zgfclq3hP8"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/2zgfclq3hP8/hqdefault.jpg",
+									"alt": "Why these 3 chords create *Instant* nostalgia"
+								},
+								{
+									"type": "youtube",
+									"src": "2zgfclq3hP8",
+									"alt": "Why these 3 chords create *Instant* nostalgia"
+								}
+							],
+							"meta": {
+								"views": "23K"
+							}
+						},
+						{
+							"id": "yt-6qxd7yv4pzg",
+							"kind": "video",
+							"title": "why drivers license hits different, visualized",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=6qxD7yV4pZg"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/6qxD7yV4pZg/hqdefault.jpg",
+									"alt": "why drivers license hits different, visualized"
+								},
+								{
+									"type": "youtube",
+									"src": "6qxD7yV4pZg",
+									"alt": "why drivers license hits different, visualized"
+								}
+							],
+							"meta": {
+								"views": "2.9K",
+								"duration": "8:30"
+							}
+						}
+					]
+				},
+				{
+					"id": "it-turns-out-not-all-my-videos-fit-well-into-a-category",
+					"title": "(it turns out not all my videos fit well into a category...)",
+					"blurb": "",
+					"items": [
+						{
+							"id": "yt-k7elvnw2frw",
+							"kind": "video",
+							"title": "and nobody got hurt",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=K7elVnw2fRw"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/K7elVnw2fRw/hqdefault.jpg",
+									"alt": "and nobody got hurt"
+								},
+								{
+									"type": "youtube",
+									"src": "K7elVnw2fRw",
+									"alt": "and nobody got hurt"
+								}
+							],
+							"meta": {
+								"views": "448",
+								"duration": "2:09"
+							}
+						}
+					]
+				},
+				{
+					"id": "yt-more",
+					"title": "more videos",
+					"blurb": "",
+					"items": [
+						{
+							"id": "yt-de3dvj5azes",
+							"kind": "video",
+							"title": "The HOLE in our information (why I'm on youtube)",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=de3dvJ5AZes"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/de3dvJ5AZes/hqdefault.jpg",
+									"alt": "The HOLE in our information (why I'm on youtube)"
+								},
+								{
+									"type": "youtube",
+									"src": "de3dvJ5AZes",
+									"alt": "The HOLE in our information (why I'm on youtube)"
+								}
+							],
+							"meta": {
+								"views": "442",
+								"duration": "1:43"
+							}
+						},
+						{
+							"id": "yt-oiqwmknn9p8",
+							"kind": "short",
+							"title": "meat industry olympics. chart: Nathan Yau on FlowingData",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/oiqwMKnn9P8"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/oiqwMKnn9P8/hqdefault.jpg",
+									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
+								},
+								{
+									"type": "youtube",
+									"src": "oiqwMKnn9P8",
+									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
+								}
+							],
+							"meta": {
+								"views": "785"
+							}
+						},
+						{
+							"id": "yt-faf5ami5hcg",
+							"kind": "short",
+							"title": "Olivia Rodrigo didn't WRITE drivers license",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/fAF5AMI5Hcg"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/fAF5AMI5Hcg/hqdefault.jpg",
+									"alt": "Olivia Rodrigo didn't WRITE drivers license"
+								},
+								{
+									"type": "youtube",
+									"src": "fAF5AMI5Hcg",
+									"alt": "Olivia Rodrigo didn't WRITE drivers license"
+								}
+							],
+							"meta": {
+								"views": "3.5K"
 							}
 						},
 						{
@@ -682,14 +696,7 @@
 								"views": "720",
 								"duration": "6:53"
 							}
-						}
-					]
-				},
-				{
-					"id": "code-and-creative-work",
-					"title": "code and creative work",
-					"blurb": "making things, and making a living making them.",
-					"items": [
+						},
 						{
 							"id": "yt-ogmlsui4yj0",
 							"kind": "video",

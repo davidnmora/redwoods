@@ -134,7 +134,11 @@ interface Hung {
 	/** World centre of the card. */
 	cx: number;
 	cy: number;
-	phase: number;
+	/** The swing of the card on its string, degrees, and how fast it is changing. */
+	swing: number;
+	swingV: number;
+	/** Which side of the card the squirrel was on last frame, to notice it brushing past. */
+	passed: number;
 	root: HTMLElement;
 	sway: HTMLElement;
 	text: HTMLElement | null;
@@ -255,7 +259,9 @@ export function createHangings(ctx: HangingsContext): Hangings {
 					stringPx,
 					cx: spot.x,
 					cy,
-					phase: hash(item.id + ':sway') * Math.PI * 2,
+					swing: 0,
+					swingV: 0,
+					passed: 0,
 					root,
 					sway,
 					text: null,
@@ -341,7 +347,7 @@ export function createHangings(ctx: HangingsContext): Hangings {
 	const result: HangingsResult = { focus: null, quiet: 0 };
 
 	function update(frame: HangingsFrame): HangingsResult {
-		const { squirrel: sq, time, dt, width, height } = frame;
+		const { squirrel: sq, dt, width, height } = frame;
 		if (!deepLinked) {
 			deepLinked = true;
 			if (location.hash.length > 1) goToItem(decodeURIComponent(location.hash.slice(1)));
@@ -433,8 +439,27 @@ export function createHangings(ctx: HangingsContext): Hangings {
 			if (h.focused !== h.root.classList.contains('focus')) h.root.classList.toggle('focus', h.focused);
 
 			h.root.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
-			const amp = reduced ? 0 : 3.2 * (1 - 0.6 * h.a);
-			h.sway.style.transform = `rotate(${(amp * Math.sin(time * 0.9 + h.phase)).toFixed(3)}deg)`;
+			// Nothing swings by itself. A card is set going only by the squirrel, landing on its limb
+			// or brushing past, and it settles again within a second or so.
+			if (!reduced) {
+				const onLimb = sq.hold.kind === 'perch' && sq.hold.perch === h.spot.perch;
+				const side = Math.sign(sq.x - h.spot.x);
+				const near = Math.abs(sq.y - h.spot.y) < 2.5 || Math.abs(sq.y - h.cy) < 2.5;
+				if (onLimb && sq.sinceLand < dt * 1.5) h.swingV += Math.min(60, sq.impact * 3) * (sq.vx < 0 ? -1 : 1);
+				if (h.passed !== 0 && side !== 0 && side !== h.passed && near && (onLimb || sq.hold.kind === 'air')) {
+					h.swingV += Math.max(-45, Math.min(45, sq.vx * 3));
+				}
+				h.passed = side;
+				h.swingV += (-h.swing * 55 - h.swingV * 6.5) * dt;
+				h.swing = Math.max(-7, Math.min(7, h.swing + h.swingV * dt));
+				if (Math.abs(h.swing) > 0.01 || Math.abs(h.swingV) > 0.01) {
+					h.sway.style.transform = `rotate(${h.swing.toFixed(3)}deg)`;
+				} else if (h.swing !== 0) {
+					h.swing = 0;
+					h.swingV = 0;
+					h.sway.style.transform = '';
+				}
+			}
 
 			// the words
 			if (h.a > 0.01 && !h.text) buildText(h);

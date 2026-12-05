@@ -12,7 +12,7 @@
 		"mistScale": 0.03,
 		"mistDrift": 1,
 		"sunAngle": 60,
-		"wind": 0.12,
+		"wind": 0.03,
 		"veil": 0.2,
 		"veilSoftness": 0.22
 	}
