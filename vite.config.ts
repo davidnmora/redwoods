@@ -13,9 +13,14 @@ function pages(dir: string, out: Record<string, string> = {}) {
 	return out;
 }
 
-export default defineConfig({
+// The built site is served by GitHub Pages from docs/ on main, at /redwoods/ under the owner's
+// github.io address. When it moves to its own domain, build with SITE_BASE=/ instead.
+export default defineConfig(({ command }) => ({
+	base: process.env.SITE_BASE ?? (command === 'build' ? '/redwoods/' : '/'),
 	plugins: [saveJson()],
 	build: {
+		outDir: 'docs',
+		emptyOutDir: true,
 		rollupOptions: { input: { main: join(__dirname, 'index.html'), ...pages(join(__dirname, 'lab')) } }
 	}
-});
+}));
