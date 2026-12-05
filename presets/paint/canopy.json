@@ -1,18 +1,19 @@
 {
 	"module": "paint",
 	"name": "canopy",
-	"note": "The home page: close in among the tree tips, mist thick above and behind.",
+	"note": "The home page: a thick ceiling of fog on the tree tops, thin wisps between the trees below.",
 	"values": {
-		"haze": 0.0055,
+		"haze": 0.004,
 		"mist": 1,
-		"mistHeight": 58,
-		"mistDepth": 16,
+		"mistDepth": 13,
+		"sheets": 0.42,
+		"sheetNear": 12,
+		"sheetSpacing": 28,
 		"mistScale": 0.03,
-		"mistDrift": 0.9,
+		"mistDrift": 1,
 		"sunAngle": 60,
 		"wind": 0.12,
-		"veil": 0.9,
-		"veilFrom": 0.55,
-		"veilSoftness": 0.28
+		"veil": 0.2,
+		"veilSoftness": 0.22
 	}
 }

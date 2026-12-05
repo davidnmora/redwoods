@@ -28,19 +28,26 @@ export const redwoodParams = defineParams('redwood', 'Redwood', {
 		furrows: int(11, 3, 24, { hint: 'Ridges round the trunk' }),
 		furrowDepth: num(0.1, 0, 0.3),
 		twist: num(0.25, -1, 1, { hint: 'Spiral of the grain' }),
-		barkRed: color('#a2553a'),
-		barkBrown: color('#6e4735'),
-		barkBlack: color('#2c2523'),
-		barkLight: color('#d09a7c'),
-		redness: num(0.55, 0, 1),
+		barkRed: color('#ad6238', { hint: 'The cinnamon under-bark, where a strip has come away' }),
+		barkBrown: color('#6b4a3b'),
+		barkBlack: color('#2a2321'),
+		barkLight: color('#dccbb8'),
+		barkSilver: color('#a39a92', { hint: 'Weathered outer bark' }),
+		redness: num(0.6, 0, 1),
+		silver: num(0.7, 0, 1, { hint: 'How much of the outer bark has weathered to grey' }),
+		plates: int(170, 0, 600, { hint: 'Shaggy strips of bark standing off the trunk' }),
+		plateLength: num(6.5, 1, 16),
+		plateWidth: num(0.5, 0.1, 1.5),
+		plateLift: num(0.14, 0, 0.5, { hint: 'How far the loose end of a strip peels away' }),
+		knots: int(6, 0, 30),
 		char: num(0.6, 0, 1, { hint: 'Old fire scar up one side' }),
 		charHeight: num(13, 0, 40),
-		fibres: int(1100, 0, 4000, { hint: 'Long bark strokes' }),
-		fibreLength: num(3.6, 0.5, 9),
-		fibreWidth: num(0.2, 0.04, 0.6)
+		fibres: int(1300, 0, 4000, { hint: 'Long bark strokes' }),
+		fibreLength: num(5, 0.5, 12),
+		fibreWidth: num(0.15, 0.04, 0.6)
 	}),
 	...folder('Crown', {
-		crownStart: num(0.5, 0.15, 0.9, { hint: 'How far up the first live branches are' }),
+		crownStart: num(0.56, 0.15, 0.9, { hint: 'How far up the first live branches are' }),
 		branches: int(38, 0, 90),
 		branchLength: num(8.5, 2, 20),
 		crownTaper: num(0.75, 0, 1, { hint: 'Branches shorten towards the top' }),
@@ -88,9 +95,11 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 	const brown = rgb(p.barkBrown);
 	const black = rgb(p.barkBlack);
 	const pale = rgb(p.barkLight);
+	const silver = rgb(p.barkSilver);
 
 	// --- the trunk as a function: where its centre is, and how wide, at any height ----------
-	const leanAngle = random() * TAU;
+	random(); // (kept so older seeds still give the same tree)
+	const leanAngle = 0; // always towards local +x: whoever places the tree turns it to aim the lean
 	const meanderPhase = [random() * TAU, random() * TAU];
 	const centre = (t: number): Vec3 => {
 		const drift = t * t * H * p.lean;
@@ -137,8 +146,11 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 		// Broad vertical patches of redder and browner bark, like panels of the trunk.
 		const patch = noise2(angle * 1.7 + 20, y * 0.045, seed + 1);
 		const warm = mix(brown, red, clamp(smoothstep(0.25, 0.75, patch) * 0.8 + p.redness - 0.4));
-		let light = mix(warm, pale, v * v * 0.45);
-		let dark = mix(black, warm, 0.25 + 0.4 * v);
+		// The outer bark weathers to silver-grey on the crests; the warm colour is what shows on
+		// the flanks, where strips have come away.
+		const weather = p.silver * smoothstep(0.45, 0.9, v) * (0.55 + 0.45 * noise2(angle * 3.1 + 2, y * 0.07, seed + 7));
+		let light = mix(mix(warm, pale, v * v * 0.3), silver, weather);
+		let dark = mix(mix(black, warm, 0.3 + 0.4 * v), mix(silver, black, 0.55), weather * 0.6);
 		const furrow = smoothstep(0.34, 0.1, v);
 		light = mix(light, black, furrow * 0.72);
 		dark = mix(dark, black, furrow * 0.8);
@@ -157,7 +169,7 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 	for (let i = 0; i < rings; i++) {
 		const t0 = ringT(i);
 		const t1 = ringT(i + 1);
-		const stagger = (i % 2) * 0.5;
+		const stagger = 0;
 		for (let s = 0; s < sides; s++) {
 			const a0 = ((s + stagger) / sides) * TAU;
 			const a1 = ((s + 1 + stagger) / sides) * TAU;
@@ -168,8 +180,10 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 			const q01 = surface(t0, a1);
 			const q10 = surface(t1, a0);
 			const q11 = surface(t1, a1);
-			paint.triangle(q00, q01, q10, barkPigment(a0, y, random.range(-0.12, 0.12)), trunkId, outward);
-			paint.triangle(q01, q11, q10, barkPigment(a1, y, random.range(-0.12, 0.12)), trunkId, outward);
+			// One pigment per facet column, so colour runs up the trunk in streaks, not in bricks.
+			const pigment = barkPigment(mid, y);
+			paint.triangle(q00, q01, q10, pigment, trunkId, outward);
+			paint.triangle(q01, q11, q10, pigment, trunkId, outward);
 		}
 	}
 	// the tip
@@ -181,6 +195,62 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 			const a1 = ((s + 1) / sides) * TAU;
 			paint.triangle(surface(t0, a0), surface(t0, a1), top, barkPigment(a0, H), trunkId, [Math.cos(a0), 0.3, Math.sin(a0)]);
 		}
+	}
+
+	// --- plates: the shag. Long strips of bark hung from their top end, the bottom peeling free.
+	// Each is its own "thing", so the pencil draws its edge.
+	for (let i = 0; i < p.plates; i++) {
+		const t0 = Math.pow(random(), 1.3) * 0.82;
+		const angle = random() * TAU;
+		const length = Math.min(p.plateLength * random.range(0.45, 1.5) * (1 - 0.5 * t0), (0.95 - t0) * H);
+		const width = p.plateWidth * random.range(0.6, 1.5) * (1 - 0.45 * t0);
+		// Most hang true; now and then one has torn loose and lies across the others.
+		const slant = random() < 0.07 ? random.range(-0.4, 0.4) : random.range(-0.05, 0.05);
+		const lift = p.plateLift * random.range(0.5, 1.6);
+		const kind = random();
+		let pigment: Pigment =
+			kind < 0.55
+				? { light: mix(silver, pale, random.range(0.1, 0.5)), dark: mix(silver, brown, 0.55) }
+				: kind < 0.88
+					? { light: mix(red, pale, random.range(0.05, 0.35)), dark: mix(brown, red, 0.45) }
+					: { light: mix(brown, silver, 0.3), dark: mix(black, brown, 0.4) };
+		const burn = charred(angle, t0 * H);
+		if (burn > 0) pigment = { light: mix(pigment.light, mix(black, brown, 0.15), burn * 0.9), dark: mix(pigment.dark, black, burn) };
+		const id = 0.22 + random() * 0.7;
+		const segments = 3;
+		const left: Vec3[] = [];
+		const right: Vec3[] = [];
+		for (let k = 0; k <= segments; k++) {
+			const f = k / segments;
+			const t = t0 + (length * f) / H;
+			const c = centre(t);
+			const a = angle + (slant * length * (1 - f)) / Math.max(1, radius(t, angle));
+			const r = radius(t, a) + 0.03 + lift * (1 - f);
+			const half = ((width / 2) * Math.sin(Math.PI * (0.08 + 0.84 * f))) / r;
+			left.push([c[0] + Math.cos(a - half) * r, c[1], c[2] + Math.sin(a - half) * r]);
+			right.push([c[0] + Math.cos(a + half) * r, c[1], c[2] + Math.sin(a + half) * r]);
+		}
+		const outward: Vec3 = [Math.cos(angle), 0.1, Math.sin(angle)];
+		for (let k = 0; k < segments; k++) {
+			paint.triangle(left[k], right[k], left[k + 1], pigment, id, outward);
+			paint.triangle(right[k], right[k + 1], left[k + 1], pigment, id, outward);
+		}
+	}
+	// Knots and old branch scars: small dark hollows.
+	for (let i = 0; i < p.knots; i++) {
+		const t = random.range(0.03, 0.6);
+		const angle = random() * TAU;
+		const size = random.range(0.25, 0.6);
+		paint.stroke(
+			surface(t, angle),
+			[random.range(-0.3, 0.3), 1, random.range(-0.3, 0.3)],
+			[Math.cos(angle), 0, Math.sin(angle)],
+			size,
+			size * 0.75,
+			{ light: mix(black, brown, 0.25), dark: black },
+			0.92,
+			0.6
+		);
 	}
 
 	// --- bark fibres: long strokes dragged up the trunk --------------------------------------
@@ -198,6 +268,7 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 		let pigment = base;
 		if (accent < 0.2) pigment = { light: mix(black, base.dark, 0.3), dark: black };
 		else if (accent > 0.9) pigment = { light: mix(base.light, pale, 0.6), dark: base.light };
+		else if (accent > 0.9 - 0.3 * p.silver) pigment = { light: mix(silver, pale, 0.25), dark: mix(silver, brown, 0.4) };
 		const length = p.fibreLength * random.range(0.35, 1.5) * (1 - 0.5 * t);
 		const width = p.fibreWidth * random.range(0.6, 1.6);
 		paint.stroke(position, tangent, normal, length, width, pigment, random.range(0.45, 0.95), 0.25);

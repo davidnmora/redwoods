@@ -9,6 +9,7 @@
 		<style>
 			html, body { margin: 0; height: 100%; background: #f3f0ea; overflow: hidden; }
 			#stage { position: fixed; inset: 0; }
+			#hangings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 			#welcome {
 				position: fixed; inset: 0 0 auto 0; padding: clamp(28px, 9vh, 96px) 24px 0;
 				text-align: center; pointer-events: none;
@@ -26,6 +27,7 @@
 	</head>
 	<body>
 		<div id="stage"></div>
+		<div id="hangings"></div>
 		<div id="welcome"></div>
 		<script type="module" src="/src/main.ts"></script>
 	</body>

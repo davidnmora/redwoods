@@ -53,6 +53,12 @@ export function createPaintLab<V>(opts: PaintLabOptions<V>) {
 	controls.minDistance = 3;
 	controls.maxDistance = 600;
 	controls.zoomToCursor = true;
+	// `?cam=x,y,z,tx,ty,tz` puts the camera somewhere exact (for screenshots of a detail).
+	const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
+	if (cam && cam.length === 6 && cam.every(Number.isFinite)) {
+		camera.position.set(cam[0], cam[1], cam[2]);
+		controls.target.set(cam[3], cam[4], cam[5]);
+	}
 	controls.update();
 
 	// one stage per variant, rebuilt only when that variant's values change

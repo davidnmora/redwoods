@@ -28,11 +28,14 @@ export const paintParams = defineParams('paint', 'Paint', {
 	}),
 	...folder('Fog', {
 		haze: num(0.0012, 0, 0.03, { step: 0.0005, hint: 'Things fade to bare paper with distance' }),
-		mist: num(0.6, 0, 1, { hint: 'A drifting band of mist' }),
-		mistHeight: num(46, 0, 100, { hint: 'Height of the middle of the band' }),
-		mistDepth: num(12, 1, 50, { hint: 'Thickness of the band' }),
+		mist: num(0.6, 0, 1, { label: 'ceiling', hint: 'A thick layer of fog sitting at the ceiling height' }),
+		mistHeight: num(64, 0, 120, { label: 'ceiling height', hint: 'Usually just above the tree tops' }),
+		mistDepth: num(12, 1, 60, { label: 'ceiling falloff', hint: 'How far below the ceiling it has thinned to nothing' }),
+		sheets: num(0.3, 0, 1, { hint: 'Thin wisps hanging between nearer and further trees' }),
+		sheetNear: num(14, -60, 60, { hint: 'Depth (z) of the nearest sheet' }),
+		sheetSpacing: num(30, 2, 80, { hint: 'Depth between one sheet and the next' }),
 		mistScale: num(0.035, 0.005, 0.2, { step: 0.001, hint: 'Smaller = larger billows' }),
-		mistDrift: num(0.5, 0, 3),
+		mistDrift: num(1, 0, 10, { hint: 'How fast all fog moves. 1 is slow.' }),
 		veil: num(0, 0, 1, { hint: 'Mist in front of everything, thickest at the top of the view' }),
 		veilFrom: num(0.6, 0, 1.2, { hint: 'How far up the view the veil begins' }),
 		veilSoftness: num(0.3, 0.02, 0.8)

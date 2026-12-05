@@ -40,8 +40,9 @@ uniform vec3 cameraPosition;
 uniform vec3 uSun;
 uniform float uTime;
 uniform vec2 uWind;       // strength, sway per height squared
-uniform vec4 uFog;        // haze per unit, mist amount, mist height, mist depth
+uniform vec4 uFog;        // haze per unit, ceiling amount, ceiling height, how far below it thins out
 uniform vec2 uMist;       // scale, drift
+uniform vec3 uSheets;     // depth (z) of the nearest sheet, spacing between sheets, amount
 
 // How light a point is, 0 dark .. 1 light. A tree is lit as a column first and facet by facet
 // second, so one whole side of it reads as "the light side".
@@ -60,18 +61,30 @@ vec3 sway(vec3 p) {
 	return p;
 }
 
-// 0 clear .. 1 lost in the white. Distance haze, plus a band of mist that drifts through.
+// 0 clear .. 1 lost in the white. Three kinds of fog, all slow:
+//   haze     things fade with distance
+//   ceiling  a thick layer sitting on the tree tops, thinning quickly below it
+//   sheets   thin wisps hanging at a few depths, so they pass between nearer and further trees
 float fogAt(vec3 world) {
 #ifdef CLEAR
 	return 0.0; // the hero of the picture is never lost in the mist
 #endif
 	float haze = 1.0 - exp(-distance(world, cameraPosition) * uFog.x);
-	float band = (world.y - uFog.z) / uFog.w;
-	band = exp(-band * band);
-	vec2 q = vec2(world.x + world.z * 0.6, world.y * 1.8 - world.z * 0.4) * uMist.x;
-	float billow = fbm(q + vec2(uTime * uMist.y * 0.05, -uTime * uMist.y * 0.012));
-	float mist = uFog.y * band * smoothstep(0.18, 0.6, billow);
-	return clamp(1.0 - (1.0 - haze) * (1.0 - mist), 0.0, 1.0);
+	float t = uTime * uMist.y;
+	float under = smoothstep(uFog.z - uFog.w, uFog.z, world.y);          // 0 well below .. 1 at the ceiling
+	float lumpy = fbm(vec2(world.x + world.z * 0.5, world.z * 0.3) * uMist.x * 0.7 + vec2(t * 0.02, 0.0));
+	float ceiling = uFog.y * smoothstep(0.0, 1.0, pow(under, 1.5) * (0.8 + 0.6 * lumpy));
+	float sheets = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float fi = float(i);
+		float sheetZ = uSheets.x - fi * uSheets.y;
+		float behind = smoothstep(sheetZ + 3.0, sheetZ - 3.0, world.z);    // only what stands behind the sheet
+		vec2 q = vec2(world.x * 0.55, world.y * 1.5) * uMist.x + vec2(t * (0.03 + 0.012 * fi) + fi * 19.0, fi * 7.3 - t * 0.006);
+		sheets += behind * smoothstep(0.42, 0.78, fbm(q)) * (0.55 + 0.45 * fi);
+	}
+	// thin low down, thicker as it nears the ceiling
+	sheets *= uSheets.z * (0.2 + 0.8 * smoothstep(uFog.z - uFog.w * 3.0, uFog.z, world.y));
+	return clamp(1.0 - (1.0 - haze) * (1.0 - ceiling) * (1.0 - clamp(sheets, 0.0, 0.9)), 0.0, 1.0);
 }
 `;
 
@@ -123,6 +136,10 @@ void main() {
 	vColor = mix(dark, light, tone);
 	vIdTone = vec2(id, tone);
 	gl_Position = projectionMatrix * viewMatrix * world;
+#ifdef CLEAR
+	// ...nor behind a spray of needles: it is drawn as if a few steps nearer than it is.
+	gl_Position.z -= 0.006 * gl_Position.w;
+#endif
 }
 `;
 export const washFS = /* glsl */ `${HEADER}${NOISE}${WORLD}
@@ -138,6 +155,14 @@ void main() {
 #else
 	outAux = vec4(vIdTone.x, fogAt(vWorld), 0.0, 1.0);
 #endif
+}
+`;
+
+// Wipes the strokes off wherever a thing that stands clear is, so nothing is painted over it.
+export const eraseFS = /* glsl */ `${HEADER}
+out vec4 outColor;
+void main() {
+	outColor = vec4(0.0);
 }
 `;
 
@@ -180,6 +205,9 @@ void main() {
 	float scene = linearDepth(texture(uDepth, ndc.xy * 0.5 + 0.5).r);
 	float self = linearDepth(ndc.z * 0.5 + 0.5);
 	float visible = step(self, scene + 0.15 + 0.004 * self) * step(-1.0, ndc.z) * step(ndc.z, 1.0);
+#ifdef CLEAR
+	visible = step(-1.0, ndc.z) * step(ndc.z, 1.0);
+#endif
 
 	float tone = toneAt(anchor - modelMatrix[3].xyz, n) + (iRandom.y - 0.5) * 0.3;
 	vec3 color = mix(iDark, iLight, clamp(tone, 0.0, 1.0));
@@ -328,8 +356,8 @@ void main() {
 	// The veil: mist between us and the picture, thickest towards the top of the sheet, in slow
 	// billows that drift across.
 	vec2 vp = vec2(vUV.x * uResolution.x / uResolution.y, vUV.y);
-	float billow = fbm(vp * 2.2 + vec2(uVeil.w * 0.035, -uVeil.w * 0.008));
-	float wisps = fbm(vp * vec2(5.0, 9.0) + vec2(-uVeil.w * 0.06, 3.0));
+	float billow = fbm(vp * 2.2 + vec2(uVeil.w * 0.02, -uVeil.w * 0.004));
+	float wisps = fbm(vp * vec2(5.0, 9.0) + vec2(-uVeil.w * 0.03, 3.0));
 	float rise = smoothstep(uVeil.y - uVeil.z, uVeil.y + uVeil.z, vUV.y + (billow - 0.5) * 0.5);
 	float veil = clamp(uVeil.x * (rise * (0.75 + 0.5 * billow) + 0.35 * smoothstep(0.45, 0.8, wisps) * billow), 0.0, 1.0);
 	veil *= 1.0 - aux.b * aux.a;

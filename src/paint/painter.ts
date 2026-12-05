@@ -77,13 +77,15 @@ export class Painter {
 		uTime: { value: 0 },
 		uWind: { value: new THREE.Vector2(0, 0.00014) },
 		uFog: { value: new THREE.Vector4(0, 0, 0, 1) },
-		uMist: { value: new THREE.Vector2(0.03, 0.5) }
+		uMist: { value: new THREE.Vector2(0.03, 0.5) },
+		uSheets: { value: new THREE.Vector3(14, 30, 0) }
 	};
 	private washMaterial: THREE.RawShaderMaterial;
 	private strokeMaterial: THREE.RawShaderMaterial;
 	/** The same two, for things that stand clear of fog and mist. */
 	private washClear: THREE.RawShaderMaterial;
 	private strokeClear: THREE.RawShaderMaterial;
+	private eraser: THREE.RawShaderMaterial;
 	private paperMaterial: THREE.RawShaderMaterial;
 	private blurMaterial: THREE.RawShaderMaterial;
 	private compositeMaterial: THREE.RawShaderMaterial;
@@ -160,6 +162,10 @@ export class Painter {
 			blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
 			defines: { CLEAR: 1 }
 		});
+		this.eraser = raw(shaders.washVS, shaders.eraseFS, this.washMaterial.uniforms, {
+			side: THREE.DoubleSide,
+			defines: { CLEAR: 1 }
+		});
 		this.paperMaterial = raw(shaders.fullscreenVS, shaders.paperFS, {
 			uDpr: { value: 1 },
 			uPaper: { value: new THREE.Vector3(1, 1, 1) }
@@ -227,6 +233,11 @@ export class Painter {
 		const strokes = new THREE.Mesh(quads, opts.clear ? this.strokeClear : this.strokeMaterial);
 		strokes.frustumCulled = false;
 		strokes.visible = s.count > 0;
+		if (opts.clear) {
+			// Layer 1 is "clear of everything": painted after, and over, all other strokes.
+			wash.layers.enable(1);
+			strokes.layers.set(1);
+		}
 		wash.visible = data.mesh.count > 0;
 
 		return {
@@ -291,7 +302,8 @@ export class Painter {
 		this.shared.uTime.value = time;
 		this.shared.uWind.value.x = look.wind;
 		this.shared.uFog.value.set(look.haze, look.mist, look.mistHeight, look.mistDepth);
-		this.shared.uMist.value.set(look.mistScale, look.mistDrift * 20);
+		this.shared.uMist.value.set(look.mistScale, look.mistDrift);
+		this.shared.uSheets.value.set(look.sheetNear, look.sheetSpacing, look.sheets);
 
 		renderer.setScissorTest(false);
 		renderer.setClearColor(0x000000, 0);
@@ -299,6 +311,7 @@ export class Painter {
 		// wash
 		renderer.setRenderTarget(sized.scene);
 		renderer.clear(true, true, false);
+		camera.layers.enableAll();
 		renderer.render(stage.wash, camera);
 
 		// strokes
@@ -308,7 +321,15 @@ export class Painter {
 		stroke.uDepth.value = sized.scene.depthTexture;
 		renderer.setRenderTarget(sized.strokes);
 		renderer.clear(true, false, false);
+		camera.layers.set(0);
 		renderer.render(stage.strokes, camera);
+		// then whatever stands clear: wipe the strokes from under it, and lay its own on top
+		camera.layers.set(1);
+		stage.wash.overrideMaterial = this.eraser;
+		renderer.render(stage.wash, camera);
+		stage.wash.overrideMaterial = null;
+		renderer.render(stage.strokes, camera);
+		camera.layers.enableAll();
 
 		// blur
 		this.blur(sized.scene.textures[0], sized.pigmentPing, sized.pigmentBlur, 1.1 * dpr);
@@ -355,6 +376,7 @@ export class Painter {
 			this.strokeMaterial,
 			this.washClear,
 			this.strokeClear,
+			this.eraser,
 			this.paperMaterial,
 			this.blurMaterial,
 			this.compositeMaterial

@@ -17,6 +17,7 @@ import { resolve } from './params/schema';
 import { createRandom } from './util/random';
 import { arrived, autopilot, type Goal } from './world/autopilot';
 import { buildClimbable, type PlacedTree } from './world/climb';
+import { createHangings } from './world/hangings';
 import { createSquirrelState, motionParams, step, type Input } from './world/motion';
 import { createPose, poseSquirrel } from './world/pose';
 
@@ -32,32 +33,48 @@ const random = createRandom(11);
 
 // --- the grove: every tree of every grove in one shallow band, families standing close --------
 const placed: PlacedTree[] = [];
+const trunkOfTree = new Map<string, number>();
 let cursor = 0;
 let tallest = 0;
 forest.groves.forEach((grove, g) => {
-	grove.trees.forEach((_, t) => {
-		const height = random.range(52, 68);
+	// A family stands as redwoods do: trunks a few steps apart, sprung from one old root, each
+	// leaning a little away from the others.
+	const n = grove.trees.length;
+	const spread = 4.6;
+	const centre = cursor + ((n - 1) * spread) / 2;
+	grove.trees.forEach((content, t) => {
+		trunkOfTree.set(content.id, placed.length);
+		const height = random.range(57, 66);
+		const x = cursor + t * spread + random.range(-0.8, 0.8);
+		const z = n > 1 ? random.range(-3.5, 3.5) : 0;
+		const away = Math.atan2(-z * 0.6, n > 1 ? x - centre || 0.01 : 1);
 		const data = createRedwood(
-			resolve(redwoodParams, { seed: 1 + g * 17 + t * 5, height, crownStart: 0.42, fibres: 700, needles: 1400 })
+			resolve(redwoodParams, {
+				seed: 1 + g * 17 + t * 5,
+				height,
+				girth: random.range(1.2, 2),
+				flare: random.range(0.6, 1.2),
+				lean: n > 1 ? random.range(0.03, 0.07) : 0.01,
+				crownStart: random.range(0.42, 0.52),
+				fibres: 800,
+				plates: 110,
+				needles: 1300
+			})
 		);
 		const tree = painter.createPainted(data);
-		const x = cursor;
-		const z = random.range(-5, 5);
-		const rotation = random() * Math.PI * 2;
 		tree.setPosition(x, 0, z);
-		tree.setRotationY(rotation);
+		tree.setRotationY(away);
 		stage.add(tree);
-		placed.push({ skeleton: data.skeleton, x, z, rotation });
+		placed.push({ skeleton: data.skeleton, x, z, rotation: away });
 		tallest = Math.max(tallest, height);
-		cursor += random.range(10, 13);
 	});
-	cursor += 9; // a gap between families
+	cursor += (n - 1) * spread + 17; // open ground between families
 });
 const middle = (placed[0].x + placed[placed.length - 1].x) / 2;
 // More forest behind, out of reach, fading into the haze.
 for (let i = 0; i < 14; i++) {
 	const data = createRedwood(
-		resolve(redwoodParams, { seed: 300 + i, height: random.range(50, 78), fibres: 160, needles: 500, stubs: 2 })
+		resolve(redwoodParams, { seed: 300 + i, height: random.range(52, 72), fibres: 160, plates: 30, needles: 500, stubs: 2 })
 	);
 	const tree = painter.createPainted(data);
 	tree.setPosition(placed[0].x - 40 + (i / 13) * (cursor + 70) + random.range(-6, 6), 0, random.range(-110, -26));
@@ -181,6 +198,23 @@ function setGoal(x: number, y: number) {
 	goalStalled = 0;
 }
 
+// --- the things hanging in the trees ---------------------------------------------------------
+const overlay = document.getElementById('hangings') as HTMLElement;
+const hangings = createHangings({
+	host: overlay,
+	forest,
+	world,
+	trunkOf: (id) => trunkOfTree.get(id) ?? 0,
+	camera,
+	goTo: (x, y) => {
+		wake();
+		setGoal(x, y);
+		following = true;
+	}
+});
+let quiet = 0;
+let framing: { x: number; y: number } | null = null;
+
 // --- the frame -------------------------------------------------------------------------------
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STEP = 1 / 120;
@@ -235,8 +269,12 @@ function frame(t: number) {
 	viewHeight += (wanted - viewHeight) * Math.min(1, dt * 1.6);
 	if (following && !drag) {
 		const lift = touched ? 1.5 : viewHeight * 0.16;
-		focus.x += (squirrel.x + squirrel.vx * 0.28 - focus.x) * Math.min(1, dt * 4.5);
-		focus.y += (squirrel.y + lift + squirrel.vy * 0.1 - focus.y) * Math.min(1, dt * 4.5);
+		// At a hanging thing, the view settles between it and the squirrel.
+		const fx = framing ? (squirrel.x + framing.x) / 2 : squirrel.x + squirrel.vx * 0.28;
+		const fy = framing ? (squirrel.y + framing.y) / 2 : squirrel.y + lift + squirrel.vy * 0.1;
+		const ease = Math.min(1, dt * (framing ? 2.2 : 4.5));
+		focus.x += (fx - focus.x) * ease;
+		focus.y += (fy - focus.y) * ease;
 	}
 	const distance = viewHeight / 2 / Math.tan((camera.fov * Math.PI) / 360);
 	// "Gently 3D": the view swings a few degrees with the travel, never more.
@@ -244,10 +282,18 @@ function frame(t: number) {
 	camera.position.set(focus.x + Math.sin(yaw) * distance, focus.y + 1.5, Math.cos(yaw) * distance);
 	camera.lookAt(focus.x, focus.y, 0);
 
-	// Mist: thick while up in the tips, thinning as the squirrel comes down out of it.
-	const high = Math.min(1, Math.max(0, (focus.y - (tallest - 34)) / 22));
-	look.veil = 0.28 + 0.67 * high;
-	look.veilFrom = 0.78 - 0.26 * high;
+	camera.updateMatrixWorld();
+
+	// Fog: the ceiling sits just above the tallest tip. The veil in front of everything is thin,
+	// and begins where that ceiling is on screen.
+	look.mistHeight = tallest;
+	look.veilFrom = Math.min(1.1, Math.max(0.05, 0.5 + (tallest - 6 - focus.y) / viewHeight));
+
+	const hung = hangings.update({ squirrel, time, dt, width: innerWidth, height: innerHeight });
+	framing = hung.focus;
+	quiet += (hung.quiet - quiet) * Math.min(1, dt * 3);
+	look.wash = 1 - 0.45 * quiet;
+	look.outline = 0.9 - 0.5 * quiet;
 
 	painter.fit(look);
 	painter.render(stage, camera, look, time);
@@ -271,7 +317,7 @@ if (welcome) {
 }
 
 // for poking at from the console and from tests
-Object.assign(window, { __squirrel: squirrel });
+Object.assign(window, { __squirrel: squirrel, __world: world });
 
 // `/?tune` puts the sliders over the real thing: movement and look change as you play.
 if (new URLSearchParams(location.search).has('tune')) {
