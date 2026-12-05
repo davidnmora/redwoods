@@ -29,6 +29,19 @@
 			#welcome p { margin: 0 auto 0.3em; max-width: 34em; }
 			#welcome .beat { opacity: 0; transition: opacity 2s ease; }
 			#welcome .beat.in { opacity: 1; }
+			/* zoomed out: a white halo round your squirrel, so it can be found */
+			#halo {
+				position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; display: none;
+			}
+			#halo.live { display: block; }
+			#halo::before {
+				content: ''; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+				background: radial-gradient(circle, rgba(255, 255, 255, 0) 0 13%, rgba(255, 255, 255, 0.95) 24%, rgba(255, 255, 255, 0.75) 38%, rgba(255, 255, 255, 0) 70%);
+			}
+			#halo::after {
+				content: ''; position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%;
+				border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(74, 77, 83, 0.35);
+			}
 			/* first landing: how to move, beside the squirrel */
 			#guide {
 				position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0;
@@ -66,6 +79,7 @@
 		<div id="stage"></div>
 		<div id="hangings"></div>
 		<div id="wayfinding"></div>
+		<div id="halo" aria-hidden="true"></div>
 		<div id="guide" aria-live="polite"></div>
 		<div id="welcome"></div>
 		<script type="module" src="/src/main.ts"></script>

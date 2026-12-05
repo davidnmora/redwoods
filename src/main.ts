@@ -472,6 +472,22 @@ function frame(t: number) {
 	friends.draw(innerWidth, innerHeight);
 	placeGuide();
 	playOpening(dt);
+	// Zoomed out the squirrel is a few pixels of grey among a lot of green: a soft white halo
+	// behind it, only then, so the eye finds it.
+	if (halo) {
+		const show = overview > 0.25;
+		if (show !== haloShown) {
+			haloShown = show;
+			halo.classList.toggle('live', show);
+		}
+		if (show) {
+			guidePoint.set(squirrel.x, squirrel.y + 0.9, squirrel.z).project(camera);
+			const hx = (guidePoint.x * 0.5 + 0.5) * innerWidth;
+			const hy = (-guidePoint.y * 0.5 + 0.5) * innerHeight;
+			halo.style.transform = `translate3d(${hx.toFixed(1)}px,${hy.toFixed(1)}px,0)`;
+			halo.style.opacity = Math.min(1, (overview - 0.25) * 2.5).toFixed(2);
+		}
+	}
 	wayfinding.update({
 		squirrelX: squirrel.x,
 		squirrelY: squirrel.y,
@@ -549,6 +565,8 @@ function playOpening(dt: number) {
 	}
 }
 const guidePoint = new THREE.Vector3();
+const halo = document.getElementById('halo');
+let haloShown = false;
 function placeGuide() {
 	if (!guide || !landing || (touched && guide.dataset.gone)) return;
 	if (touched) {
