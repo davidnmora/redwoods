@@ -401,6 +401,7 @@ function frame(t: number) {
 	framing = hung.focus;
 	focusId = hung.focus?.id ?? null;
 	friends.draw(innerWidth, innerHeight);
+	placeGuide();
 	wayfinding.update({
 		squirrelX: squirrel.x,
 		squirrelY: squirrel.y,
@@ -420,19 +421,40 @@ function frame(t: number) {
 }
 requestAnimationFrame(frame);
 
-// --- the welcome, a line at a time, then how to move -------------------------------------------
+// --- first landing: the welcome, a sentence at a time, and how to move ----------------------------
+// Only when the page is opened plain. With an `#item` address the squirrel is already on its way.
+const landing = location.hash.length <= 1;
 const welcome = document.getElementById('welcome');
-if (welcome) {
-	const lines = forest.intro.welcome.split(/(?<=\.\.\.)\s+/);
-	const coarse = matchMedia('(pointer: coarse)').matches;
-	lines.push(coarse ? 'drag to wander · tap to go' : 'arrow keys to scurry · space to jump · or drag');
-	lines.forEach((line, i) => {
+if (welcome && landing) {
+	forest.intro.welcome.split('\n').forEach((line, i) => {
 		const p = document.createElement('p');
 		p.textContent = line;
-		if (i === lines.length - 1) p.className = 'hint';
-		p.style.animationDelay = `${1.2 + i * 2.6}s`;
+		p.style.animationDelay = `${1 + i * 2.8}s`;
 		welcome.appendChild(p);
 	});
+}
+// Beside the squirrel until the first touch: a ring to say "this is you", and the keys.
+const guide = document.getElementById('guide');
+if (guide && landing) {
+	const coarse = matchMedia('(pointer: coarse)').matches;
+	guide.innerHTML = coarse
+		? '<span class="ring"></span><span class="how"><span class="say">drag, or tap where to go</span></span>'
+		: `<span class="ring"></span><span class="how"><span class="keys" role="img" aria-label="arrow keys"><kbd class="up">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="say">or drag</span></span>`;
+	guide.classList.add('live');
+} else guide?.remove();
+const guidePoint = new THREE.Vector3();
+function placeGuide() {
+	if (!guide || !landing || (touched && guide.dataset.gone)) return;
+	if (touched) {
+		guide.dataset.gone = '1';
+		setTimeout(() => guide.remove(), 1200);
+	}
+	guidePoint.set(squirrel.x - squirrel.facing * 0.3, squirrel.y + 1.1, squirrel.z).project(camera);
+	const x = (guidePoint.x * 0.5 + 0.5) * innerWidth;
+	const y = (-guidePoint.y * 0.5 + 0.5) * innerHeight;
+	guide.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+	// the ring is sized to the squirrel, whatever the zoom
+	guide.style.setProperty('--r', `${((3.4 / viewHeight) * innerHeight).toFixed(1)}px`);
 }
 
 // for poking at from the console and from tests

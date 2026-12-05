@@ -197,6 +197,8 @@ export function createHangings(ctx: HangingsContext): Hangings {
 
 	// -- build
 	const hung: Hung[] = [];
+	/** The piece the visitor asked to go to, until they have been and gone. */
+	let asked: Hung | null = null;
 	const byId = new Map<string, Hung>();
 	for (const grove of ctx.forest.groves) {
 		for (const tree of grove.trees) {
@@ -280,6 +282,7 @@ export function createHangings(ctx: HangingsContext): Hangings {
 				};
 				const go = () => {
 					if (h.focused) return;
+					asked = h;
 					const perch = world.perches[spot.perch];
 					const x = Math.max(perch.minX, Math.min(perch.maxX, spot.x - perch.dir * 1));
 					ctx.goTo(x, perch.yAt(x));
@@ -350,6 +353,7 @@ export function createHangings(ctx: HangingsContext): Hangings {
 	function goToItem(id: string): void {
 		const h = byId.get(id);
 		if (!h) return;
+		asked = h;
 		const perch = world.perches[h.spot.perch];
 		const x = Math.max(perch.minX, Math.min(perch.maxX, h.spot.x - perch.dir * 1));
 		ctx.goTo(x, perch.yAt(x));
@@ -384,11 +388,18 @@ export function createHangings(ctx: HangingsContext): Hangings {
 				nearD = d;
 			}
 		}
+		// The piece that was asked for (a tap on its card, or its address) wins over a neighbour that
+		// happens to hang a little nearer: cards crowd in the busy trees.
+		if (asked) {
+			const d = Math.hypot(sq.x - asked.spot.x, sq.y - (asked.spot.y - asked.spot.string));
+			if (canArrive && d < ENTER + 1) near = asked;
+			else if (current === asked && d > LEAVE) asked = null;
+		}
 		let next = current;
 		if (current) {
 			const d = Math.hypot(sq.x - current.spot.x, sq.y - (current.spot.y - current.spot.string));
 			if (d > LEAVE) next = near;
-			else if (near && near !== current && nearD < d) next = near;
+			else if (near && near !== current && (near === asked || (current !== asked && nearD < d))) next = near;
 		} else next = near;
 		if (next !== current) {
 			if (current) current.focused = false;
