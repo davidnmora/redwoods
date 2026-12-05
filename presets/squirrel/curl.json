@@ -1,0 +1,8 @@
+{
+	"module": "squirrel",
+	"name": "curl",
+	"note": "Lab stress-test pose: every joint near its limit.",
+	"values": {
+		"pose": "curl"
+	}
+}

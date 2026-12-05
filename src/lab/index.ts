@@ -9,7 +9,8 @@ interface LabEntry {
 
 const LABS: LabEntry[] = [
 	{ path: '/lab/redwood/', title: 'Redwood', blurb: 'Redwood: trunk, bark, crown' },
-	{ path: '/lab/squirrel/', title: 'Squirrel', blurb: 'Squirrel: body, head, tail' }
+	{ path: '/lab/squirrel/', title: 'Squirrel', blurb: 'Squirrel: body, head, tail' },
+	{ path: '/lab/motion/', title: 'Movement', blurb: 'Movement: scurry, climb, leap on a bare tree, with loops and slow motion' }
 ];
 
 const app = document.getElementById('app')!;

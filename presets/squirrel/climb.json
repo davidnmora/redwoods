@@ -1,0 +1,8 @@
+{
+	"module": "squirrel",
+	"name": "climb",
+	"note": "Lab pose preset for the squirrel rig.",
+	"values": {
+		"pose": "climb"
+	}
+}

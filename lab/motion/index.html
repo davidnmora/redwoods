@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Squirrel movement lab</title>
+		<style>
+			html, body { margin: 0; height: 100%; background: #f3f0ea; overflow: hidden; font: 13px/1.4 system-ui, sans-serif; color: #4a4d53; }
+			#stage { position: fixed; inset: 0; }
+			#bar { position: fixed; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 340px); }
+			#bar a { color: inherit; }
+			#bar button { font: inherit; color: inherit; background: none; border: 1px solid #55585e; padding: 6px 10px; cursor: pointer; }
+			#bar button.on { background: #55585e; color: #f3f0ea; }
+			#panel { position: fixed; top: 8px; right: 8px; width: 300px; max-height: calc(100vh - 16px); overflow: auto; }
+			body.shot #bar, body.shot #panel { display: none; }
+		</style>
+	</head>
+	<body>
+		<div id="stage"></div>
+		<div id="bar"></div>
+		<div id="panel"></div>
+		<script type="module" src="/src/lab/motion.ts"></script>
+	</body>
+</html>

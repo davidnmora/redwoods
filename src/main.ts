@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { forest } from './content/forest';
-import { createSquirrel, squirrelParams } from './fauna/squirrel';
+import { createSquirrelRig, squirrelParams } from './fauna/squirrel';
 import { createRedwood, redwoodParams } from './flora/redwood';
 import { paintParams } from './paint/look';
 import { Painter, Stage } from './paint/painter';
@@ -21,7 +21,7 @@ import { createFriends } from './world/friends';
 import { createHangings } from './world/hangings';
 import { createWayfinding, type WayGrove } from './world/wayfinding';
 import { createSquirrelState, motionParams, step, type Input } from './world/motion';
-import { createPose, poseSquirrel } from './world/pose';
+import { createFigure, poseFigure } from './world/rig';
 
 const host = document.getElementById('stage') as HTMLElement;
 const painter = new Painter();
@@ -95,11 +95,11 @@ for (let i = 0; i < 14; i++) {
 const world = buildClimbable(placed);
 
 // --- the squirrel --------------------------------------------------------------------------
-const model = createSquirrel(resolve(squirrelParams, { ...getPreset('squirrel', 'default')?.values, size: 1.9 }));
-const body = painter.createPainted(model.body, { clear: true });
-const tail = painter.createPainted(model.tail, { clear: true });
-stage.add(body);
-stage.add(tail);
+const figure = createFigure(
+	painter,
+	stage,
+	createSquirrelRig(resolve(squirrelParams, { ...getPreset('squirrel', 'default')?.values, size: 1.9 }))
+);
 
 // It starts at the top of the tree nearest the middle.
 let home = 0;
@@ -135,7 +135,6 @@ const squirrel =
 			? createSquirrelState({ kind: 'perch', perch: seat }, seatSpot.x, seatSpot.y, start.zAt(startY))
 			: createSquirrelState({ kind: 'trunk', tree: home, side: 1 }, seatSpot.x, seatSpot.y, start.zAt(startY));
 if (seat >= 0) squirrel.facing = world.perches[seat].dir;
-const pose = createPose();
 
 // --- input: keys, or a goal from a drag or a tap -----------------------------------------------
 const keys = new Set<string>();
@@ -367,7 +366,7 @@ function frame(t: number) {
 			const perch = world.perches[squirrel.hold.perch];
 			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
 		}
-		poseSquirrel(pose, squirrel, motion, body, tail, model.rump, slope, STEP);
+		poseFigure(figure, squirrel, motion, slope, STEP);
 		friends.step(squirrel, focusId, STEP, touched || !landing);
 	}
 

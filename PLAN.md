@@ -88,15 +88,17 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       (they are too tidy), thinner and more feathery foliage, shared root flare of a family.
 - [~] Fog: ceiling on the tree tops, three slow sheets in depth, thin veil in front, distance haze.
       Next: a fog lab; light shafts.
-- [~] Squirrel body: first model (western gray: silver back, white belly, big frosted tail) as two
-      rigid parts, body and tail, in `/lab/squirrel/`. Next: legs that move, a tail that bends
-      along its length (spring chain) instead of swinging as one piece.
-- [~] Squirrel movement: first playable pass on the home page (`src/world/motion.ts`): scurry along
-      limbs, climb trunks, whisk round a trunk, crouch-and-spring jump with variable height, catch
-      limbs and trunks. Pose (`src/world/pose.ts`): bounding gait, body held stiff along the arc
-      in the air, tail streaming in line and whipping up on landing. Tune live at `/?tune`.
-      Next: a jump lab with a fixed test course, trajectory traces and A/B presets; reach for a
-      limb with the front paws; a wobble at the tip of a thin limb; landing scrabble.
+- [x] Squirrel as a jointed figure (`src/fauna/squirrel.ts` `createSquirrelRig`, `src/world/rig.ts`):
+      chest and haunch on a flexing waist, head, four legs that swing, spread and stretch, a tail
+      of five segments. Running is a bound; climbing is belly to the bark, back to the viewer,
+      legs spread, in shoves; in the air it is long and stiff with the paws reaching; the tail is
+      a chain, so a flick or a landing runs down it as a wave. `/lab/squirrel/` shows the parts
+      in set poses; `/lab/motion/` is a bare tree to play on, with loops and slow motion.
+      Next: feet do not plant (no IK); paws turn with their legs; hind legs barely show in a climb.
+- [~] Squirrel movement (`src/world/motion.ts`): scurry, climb, whisk round a trunk,
+      crouch-and-spring jump with variable height, catch limbs and trunks. Tune at `/lab/motion/`
+      or `/?tune`. Next: trajectory traces and A/B presets in the lab; a wobble at the tip of a
+      thin limb; landing scrabble.
 - [ ] Hanging things: how a GIF, an image or a note hangs and reads in paint
 
 ### 3. World
@@ -160,6 +162,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: The squirrel is a jointed figure with real gaits; movement lab added.
 - 2026-12-05: Wayfinding (place bar, zoom out with labels), new opening words and first-landing hints, readable item addresses.
 - 2026-12-05: Collaborators tagged and turned into companion squirrels.
 - 2026-12-05: YouTube grove regrouped to the owner's own channel sections (4 trees + "more videos"). Cards swing only when the squirrel disturbs them; tree sway cut to a quarter.

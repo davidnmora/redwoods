@@ -6,14 +6,14 @@
 
 import type * as THREE from 'three';
 import { findItem, itemsWith, type Forest } from '../content/forest';
-import { createSquirrel, squirrelParams } from '../fauna/squirrel';
+import { createSquirrelRig, squirrelParams } from '../fauna/squirrel';
 import type { Painter, Stage } from '../paint/painter';
 import { resolve } from '../params/schema';
 import { arrived, autopilot, type Goal } from './autopilot';
 import { nearestTrunk, type Climbable } from './climb';
 import type { Hangings } from './hangings';
 import { createSquirrelState, step, type Input, type MotionParams, type SquirrelState } from './motion';
-import { createPose, poseSquirrel, type PoseState } from './pose';
+import { createFigure, poseFigure, type Figure } from './rig';
 
 /** Coats, so they can be told apart from you (silver) and from each other. */
 const COATS = [
@@ -38,10 +38,7 @@ interface Friend {
 	at: string;
 	mode: Mode;
 	state: SquirrelState;
-	pose: PoseState;
-	body: ReturnType<Painter['createPainted']>;
-	tail: ReturnType<Painter['createPainted']>;
-	rump: [number, number, number];
+	figure: Figure;
 	goal: Goal | null;
 	best: number;
 	stalled: number;
@@ -117,11 +114,11 @@ export function createFriends(ctx: FriendsContext) {
 				first = id;
 			}
 		}
-		const model = createSquirrel(resolve(squirrelParams, { ...COATS[index % COATS.length], size: 1.6, seed: 3 + index }));
-		const body = ctx.painter.createPainted(model.body, { clear: true });
-		const tail = ctx.painter.createPainted(model.tail, { clear: true });
-		ctx.stage.add(body);
-		ctx.stage.add(tail);
+		const figure = createFigure(
+			ctx.painter,
+			ctx.stage,
+			createSquirrelRig(resolve(squirrelParams, { ...COATS[index % COATS.length], size: 1.6, seed: 3 + index }))
+		);
 		// the name, a link to their own site where there is one
 		const label = document.createElement(person.url ? 'a' : 'div');
 		label.className = 'friend-name';
@@ -139,10 +136,7 @@ export function createFriends(ctx: FriendsContext) {
 			at: first,
 			mode: 'waiting',
 			state: createSquirrelState({ kind: 'ground' }, 0, 0, 0),
-			pose: createPose(),
-			body,
-			tail,
-			rump: model.rump,
+			figure,
 			goal: null,
 			best: Infinity,
 			stalled: 0,
@@ -216,7 +210,7 @@ export function createFriends(ctx: FriendsContext) {
 				const perch = world.perches[s.hold.perch];
 				slope = Math.atan2(perch.yAt(s.x + 0.4) - perch.yAt(s.x - 0.4), 0.8);
 			}
-			poseSquirrel(f.pose, s, ctx.motion, f.body, f.tail, f.rump, slope, dt);
+			poseFigure(f.figure, s, ctx.motion, slope, dt);
 		}
 	}
 
@@ -237,5 +231,5 @@ export function createFriends(ctx: FriendsContext) {
 		}
 	}
 
-	return { step: step_, draw, count: friends.length, states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state, pose: f.pose })) };
+	return { step: step_, draw, count: friends.length, states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state, figure: f.figure })) };
 }
