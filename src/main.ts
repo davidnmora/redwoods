@@ -358,13 +358,13 @@ function frame(t: number) {
 	const aspect = innerWidth / innerHeight;
 	const close = Math.max(18 + Math.min(8, speed * 0.4), 13 / aspect);
 	// zoomed out: every tree in frame, with room above for the names
-	const whole = Math.max(tallest + 22, (forestRight - forestLeft) / aspect);
+	const whole = Math.max(tallest + 46, (forestRight - forestLeft) / aspect);
 	overview += ((overviewOn ? 1 : 0) - overview) * Math.min(1, dt * 3);
 	const wanted = close * Math.pow(whole / close, overview); // even steps of zoom, not of height
 	viewHeight += (wanted - viewHeight) * Math.min(1, dt * (overviewOn || overview > 0.02 ? 5 : 1.6));
 	if (overviewOn) {
 		focus.x += ((forestLeft + forestRight) / 2 - focus.x) * Math.min(1, dt * 3);
-		focus.y += (tallest * 0.5 + 6 - focus.y) * Math.min(1, dt * 3);
+		focus.y += (whole / 2 - 4 - focus.y) * Math.min(1, dt * 3); // the ground near the bottom edge, names above
 	} else if (following && !drag) {
 		const lift = touched ? 1.5 : viewHeight * 0.16;
 		// At a hanging thing, the view settles between it and the squirrel.

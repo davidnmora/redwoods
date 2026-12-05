@@ -120,6 +120,13 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       person is a squirrel with its own coat and a name above it. It waits by the nearest piece it
       helped make, follows you round that tree if you pass close, and catches you up at another
       piece of theirs. Next: following is only as good as the greedy autopilot; Eleanor Collier has no site linked yet.
+- [x] Wayfinding (`src/world/wayfinding.ts`): a place bar at top centre (grove, tree, arrows to
+      the neighbouring groves, a whole-forest button; chevrons only on phones) and a zoomed-out
+      view of the whole forest (scroll, pinch, the button; Escape or a tap comes back) with a
+      label over every grove and tree, each a button that sends the squirrel there.
+      Next: long tree titles are cut short in the crowded grove; pinch untested on real devices.
+- [x] First landing: three sentences fading in (plain URL only), a ring round the squirrel and
+      the keys beside it until the first input. Item addresses are short slugs (`#ugly-notes`).
 - [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 
@@ -149,6 +156,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: Wayfinding (place bar, zoom out with labels), new opening words and first-landing hints, readable item addresses.
 - 2026-12-05: Collaborators tagged and turned into companion squirrels.
 - 2026-12-05: YouTube grove regrouped to the owner's own channel sections (4 trees + "more videos"). Cards swing only when the squirrel disturbs them; tree sway cut to a quarter.
 - 2026-12-05: Reference photos in. Bark reworked, families clustered, fog reshaped (ceiling + sheets, slow).

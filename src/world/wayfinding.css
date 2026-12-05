@@ -1,0 +1,324 @@
+/* Wayfinding: the place bar (top centre) and the labels of the zoomed-out view.
+   Just words, hairlines and a paper-coloured halo: pencilled on the painting. */
+
+.way-bar,
+.way-labels,
+.way-back,
+.way-hint {
+	--ink: #4a4d53;
+	--pencil: #5a5d63;
+	--paper: #f3f0ea;
+	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	color: var(--ink);
+	text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper), 0 0 16px var(--paper);
+}
+
+.way-bar button,
+.way-labels button,
+.way-back {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	text-shadow: inherit;
+	cursor: pointer;
+	pointer-events: auto;
+	-webkit-tap-highlight-color: transparent;
+}
+.way-bar button:focus-visible,
+.way-labels button:focus-visible,
+.way-back:focus-visible {
+	outline: 1.5px solid var(--pencil);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+.way-bar [hidden],
+.way-labels[hidden],
+.way-back[hidden],
+.way-hint[hidden] {
+	display: none;
+}
+
+/* --- the place bar ------------------------------------------------------------------------ */
+.way-bar {
+	position: absolute;
+	top: max(14px, env(safe-area-inset-top));
+	left: 72px;
+	right: 72px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 46vw) minmax(0, 1fr);
+	align-items: center;
+	column-gap: 14px;
+	justify-content: center;
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.6s ease, visibility 0s 0.6s;
+}
+.way-bar.on {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 0.9s ease;
+}
+.way-here {
+	grid-column: 2;
+	text-align: center;
+	min-width: 0;
+}
+.way-grove {
+	font-size: 19px;
+	line-height: 1.25;
+	letter-spacing: 0.01em;
+}
+.way-tree {
+	font-size: 13.5px;
+	font-style: italic;
+	line-height: 1.35;
+	color: var(--pencil);
+}
+.way-grove,
+.way-tree {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.way-side {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	min-width: 0;
+	gap: 6px;
+	font-size: 14px;
+	font-style: italic;
+	color: var(--pencil);
+	transition: color 0.2s ease;
+}
+.way-side:hover {
+	color: var(--ink);
+}
+.way-prev {
+	grid-column: 1;
+	justify-self: end;
+	max-width: 100%;
+}
+.way-next {
+	grid-column: 3;
+	justify-self: start;
+	max-width: 100%;
+}
+.way-side::before,
+.way-side::after {
+	flex: none;
+	font-style: normal;
+}
+.way-prev::before {
+	content: '\2190';
+}
+.way-next::after {
+	content: '\2192';
+}
+.way-name {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.way-whole {
+	position: fixed;
+	top: max(10px, env(safe-area-inset-top));
+	right: 14px;
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	color: var(--ink);
+	filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 5px var(--paper));
+	transition: color 0.2s ease;
+}
+.way-whole:hover {
+	color: var(--ink);
+}
+
+/* --- the zoomed-out view -------------------------------------------------------------------- */
+.way-labels {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0;
+}
+.way-labels button {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	overflow: visible;
+	will-change: transform;
+}
+
+/* a tree: its title runs up and to the right from just above the tip, with a hairline tick down */
+.way-tick {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	transform-origin: 0 0;
+	background: var(--pencil);
+	opacity: 0.6;
+}
+.way-tt {
+	position: absolute;
+	left: 3px;
+	top: -1px;
+	white-space: nowrap;
+	font-size: 12px;
+	font-style: italic;
+	line-height: 1.2;
+	padding: 3px 4px 3px 0;
+	transform-origin: 0 100%;
+	transform: translateY(-100%) rotate(calc(var(--lean, 26deg) * -1));
+	pointer-events: auto;
+	color: var(--ink);
+}
+.way-tl.flip .way-tt {
+	left: auto;
+	right: 3px;
+	padding: 3px 0 3px 4px;
+	transform-origin: 100% 100%;
+	transform: translateY(-100%) rotate(var(--lean, 26deg));
+}
+.way-tl:hover .way-tt,
+.way-gl:hover .way-gt {
+	text-decoration: underline;
+	text-decoration-color: #a9abb0;
+	text-underline-offset: 3px;
+}
+
+/* a grove: larger, letter-spaced small caps, centred above its trees' labels */
+.way-gt {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: max-content;
+	max-width: var(--wrap, 190px);
+	transform: translate(-50%, -100%);
+	text-align: center;
+	font-size: 15px;
+	font-variant: small-caps;
+	letter-spacing: 0.14em;
+	line-height: 1.2;
+	padding: 4px 6px;
+	pointer-events: auto;
+	color: var(--ink);
+}
+.way-gt::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 100%;
+	height: 10px;
+	width: 1px;
+	background: var(--pencil);
+	opacity: 0.45;
+}
+
+.way-back,
+.way-hint {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	white-space: nowrap;
+	opacity: 0;
+	transition: opacity 0.5s ease;
+}
+.way-back {
+	top: max(14px, env(safe-area-inset-top));
+	min-height: 40px;
+	min-width: 40px;
+	font-size: 17px;
+	font-style: italic;
+	padding: 0 12px;
+}
+.way-hint {
+	top: calc(max(14px, env(safe-area-inset-top)) + 40px);
+	font-size: 12.5px;
+	font-style: italic;
+	letter-spacing: 0.03em;
+	color: var(--pencil);
+	pointer-events: none;
+}
+.way-back.on,
+.way-hint.on {
+	opacity: 1;
+}
+.way-short {
+	display: none;
+}
+
+/* --- phones ------------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+	.way-bar {
+		left: 52px;
+		right: 52px;
+		grid-template-columns: 40px minmax(0, 1fr) 40px;
+		column-gap: 0;
+	}
+	.way-here {
+		padding: 0 2px;
+	}
+	.way-grove {
+		font-size: 16.5px;
+	}
+	.way-tree {
+		font-size: 12.5px;
+	}
+	.way-side {
+		justify-content: center;
+		width: 40px;
+		height: 44px;
+	}
+	.way-side .way-name {
+		display: none;
+	}
+	.way-prev::before,
+	.way-next::after {
+		font-size: 30px;
+		line-height: 1;
+		font-family: Georgia, serif;
+	}
+	.way-prev::before {
+		content: '\2039';
+	}
+	.way-next::after {
+		content: '\203A';
+	}
+	.way-whole {
+		right: 6px;
+	}
+	.way-long {
+		display: none;
+	}
+	.way-short {
+		display: inline;
+	}
+	.way-tt {
+		font-size: 11px;
+	}
+	.way-gt {
+		font-size: 12.5px;
+		letter-spacing: 0.08em;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.way-bar,
+	.way-bar.on,
+	.way-back,
+	.way-hint {
+		transition-duration: 0.2s;
+	}
+}
