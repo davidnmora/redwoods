@@ -56,7 +56,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 ### 1. Foundations
 - [x] Repo, Vite + TS + Three
-- [ ] Pushed to GitHub
+- [x] Pushed to GitHub (private: github.com/davidnmora/redwoods)
 - [x] Params registry (schema, presets on disk, panel)
 - [x] Lab shell with side-by-side variants (`/lab/redwood/`, self-test harness at `/lab/_selftest/`)
 - [x] Watercolor renderer ported from the study and generalised to many objects and pigments,
