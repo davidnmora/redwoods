@@ -1,0 +1,22 @@
+{
+	"module": "redwood",
+	"name": "old-growth",
+	"note": "A big, fire-scarred elder: wide foot, crown starting high.",
+	"values": {
+		"seed": 23,
+		"height": 84,
+		"girth": 3.4,
+		"taper": 0.7,
+		"flare": 2.2,
+		"flareHeight": 6,
+		"furrows": 15,
+		"furrowDepth": 0.14,
+		"char": 0.9,
+		"charHeight": 24,
+		"fibres": 1900,
+		"fibreLength": 5,
+		"crownStart": 0.62,
+		"branchLength": 10,
+		"stubs": 12
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"module": "paint",
+	"name": "canopy",
+	"note": "The opening view: tree tips standing out of thick mist.",
+	"values": {
+		"haze": 0.0045,
+		"mist": 0.95,
+		"mistHeight": 38,
+		"mistDepth": 20,
+		"mistScale": 0.022,
+		"mistDrift": 0.8,
+		"sunAngle": 60
+	}
+}

@@ -1,0 +1,996 @@
+{
+	"version": 1,
+	"intro": {
+		"welcome": "welcome, beloved. we're all just pretending... so i thought perhaps it'd be fun to pretend to be squirrels",
+		"about": "I'm a data storyteller & software engineer. I've been fortunate enough to visualize & present economic data for US Government officials, uncover the visual formula of one of the internet's most influential video journalists, & help build a cutting-edge data analytics platform from inception to eventual acquisition. Recently, the NYTimes and other cool people picked up this interactive, data-driven essay I published with The Pudding on love songs in pop music. Say hi on LinkedIn!",
+		"links": [
+			{
+				"label": "visualize & present economic data for US Government officials",
+				"url": "https://ruralinnovation.us/our-work/research_mapping/"
+			},
+			{
+				"label": "the visual formula of one of the internet's most influential video journalists",
+				"url": "https://www.youtube.com/watch?v=dIKsEhX-vyU"
+			},
+			{
+				"label": "a cutting-edge data analytics platform",
+				"url": "https://www.linkedin.com/company/intersect-labs-io/"
+			},
+			{
+				"label": "cool people",
+				"url": "https://observablehq.com/blog/effective-animation"
+			},
+			{
+				"label": "this interactive, data-driven essay",
+				"url": "https://pudding.cool/2024/11/love-songs/"
+			},
+			{
+				"label": "LinkedIn",
+				"url": "https://www.linkedin.com/in/davidnmora/"
+			}
+		]
+	},
+	"groves": [
+		{
+			"id": "data-stories",
+			"title": "data stories",
+			"blurb": "interactive pieces and videos that tell a story with data.",
+			"near": {
+				"youtube": 0.85,
+				"tools": 0.7,
+				"writing": 0.6
+			},
+			"trees": [
+				{
+					"id": "the-pudding",
+					"title": "the pudding",
+					"blurb": "work with the dataviz firm.",
+					"items": [
+						{
+							"id": "love-songs-pudding",
+							"kind": "article",
+							"title": "love songs in pop music",
+							"blurb": "an interactive, data-driven essay on love songs in pop music, published with The Pudding.",
+							"date": "2024-11",
+							"links": [
+								{
+									"label": "read the essay",
+									"url": "https://pudding.cool/2024/11/love-songs/"
+								}
+							],
+							"media": []
+						},
+						{
+							"id": "launching-the-pudding-tiktok",
+							"kind": "project",
+							"title": "I launched the most popular dataviz TikTok account",
+							"blurb": "I coded, animated, & edited The Pudding's first 5 TikTok videos, taking the dataviz firm from 0 to over 120,000 views in a few weeks. I used a custom-built 3D map animation tool -- and several hundred red Solo cups.",
+							"links": [
+								{
+									"label": "see the TikToks",
+									"url": "https://www.tiktok.com/@the_pudding"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/launching-the-pudding-tiktok/pudding-tiktok.png",
+									"alt": "A row of 5 TikTok videos showing maps and dataviz related visuals"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "reporting-with-data",
+					"title": "reporting with data",
+					"blurb": "investigations and explorations told through visualization.",
+					"items": [
+						{
+							"id": "cori-interactive-article",
+							"kind": "article",
+							"title": "An interactive, data-driven exploration of COVID & Rural economics",
+							"blurb": "How did the onset of COVID impact rural economics? As lead software engineer & designer at the Center on Rural Innovation, I wrote, designed, & coded this interactive piece of 3D maps, images, & data visualization.",
+							"links": [
+								{
+									"label": "explore the piece",
+									"url": "https://davidnmora.github.io/time-series-explorer/"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/cori-interactive-article/cori-scrollytelling.png",
+									"alt": "A line chart with two peaking lines"
+								}
+							]
+						},
+						{
+							"id": "stanford-daily-data-journalism",
+							"kind": "project",
+							"title": "Stanford Daily Data Visualizations",
+							"blurb": "As a founding member of the newspaper's dataviz team, I helped lead an investigative article into Stanford's sexual assault judicial process. I prototyped visualizations from guided walk-throughs to timelines to flow-charts.",
+							"links": [
+								{
+									"label": "read the report",
+									"url": "https://beta.observablehq.com/@davidnmora/stanford-title-ix-from-2016-17-provost-report"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/stanford-daily-data-journalism/stanford-daily.png",
+									"alt": "A Sankey diagram shows the flow of complaints and reports in assault reports"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "youtube",
+			"title": "youtube",
+			"blurb": "the channel: @itsdavidmora.",
+			"near": {
+				"tools": 0.3,
+				"writing": 0.6
+			},
+			"trees": [
+				{
+					"id": "data-and-systems",
+					"title": "data and systems",
+					"blurb": "seeing numbers, maps and systems.",
+					"items": [
+						{
+							"id": "yt-pagllj1sr50",
+							"kind": "video",
+							"title": "meat industry olympics",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=pAGLlj1sR50"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/pAGLlj1sR50/hqdefault.jpg",
+									"alt": "meat industry olympics"
+								},
+								{
+									"type": "youtube",
+									"src": "pAGLlj1sR50",
+									"alt": "meat industry olympics"
+								}
+							],
+							"meta": {
+								"views": "3.5K",
+								"duration": "2:30"
+							}
+						},
+						{
+							"id": "yt-lrvcz7yozko",
+							"kind": "video",
+							"title": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=lRVcZ7YozKo"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/lRVcZ7YozKo/hqdefault.jpg",
+									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
+								},
+								{
+									"type": "youtube",
+									"src": "lRVcZ7YozKo",
+									"alt": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk"
+								}
+							],
+							"meta": {
+								"views": "2.3K",
+								"duration": "4:57"
+							}
+						},
+						{
+							"id": "yt-jm8r54minn4",
+							"kind": "video",
+							"title": "edward tufte",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=jM8r54miNn4"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/jM8r54miNn4/hqdefault.jpg",
+									"alt": "edward tufte"
+								},
+								{
+									"type": "youtube",
+									"src": "jM8r54miNn4",
+									"alt": "edward tufte"
+								}
+							],
+							"meta": {
+								"views": "11K",
+								"duration": "3:28"
+							}
+						},
+						{
+							"id": "yt-dciqgpnn014",
+							"kind": "video",
+							"title": "population mountains",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=dCIqgpNn014"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/dCIqgpNn014/hqdefault.jpg",
+									"alt": "population mountains"
+								},
+								{
+									"type": "youtube",
+									"src": "dCIqgpNn014",
+									"alt": "population mountains"
+								}
+							],
+							"meta": {
+								"views": "5K",
+								"duration": "1:35"
+							}
+						},
+						{
+							"id": "yt-de3dvj5azes",
+							"kind": "video",
+							"title": "The HOLE in our information (why I'm on youtube)",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=de3dvJ5AZes"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/de3dvJ5AZes/hqdefault.jpg",
+									"alt": "The HOLE in our information (why I'm on youtube)"
+								},
+								{
+									"type": "youtube",
+									"src": "de3dvJ5AZes",
+									"alt": "The HOLE in our information (why I'm on youtube)"
+								}
+							],
+							"meta": {
+								"views": "442",
+								"duration": "1:43"
+							}
+						},
+						{
+							"id": "yt-uzrcbl7x6sy",
+							"kind": "short",
+							"title": "true size of texas #maps #texas #geography",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/uZRcBL7x6sY"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/uZRcBL7x6sY/hqdefault.jpg",
+									"alt": "true size of texas #maps #texas #geography"
+								},
+								{
+									"type": "youtube",
+									"src": "uZRcBL7x6sY",
+									"alt": "true size of texas #maps #texas #geography"
+								}
+							],
+							"meta": {
+								"views": "52K"
+							}
+						},
+						{
+							"id": "yt-oiqwmknn9p8",
+							"kind": "short",
+							"title": "meat industry olympics. chart: Nathan Yau on FlowingData",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/oiqwMKnn9P8"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/oiqwMKnn9P8/hqdefault.jpg",
+									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
+								},
+								{
+									"type": "youtube",
+									"src": "oiqwMKnn9P8",
+									"alt": "meat industry olympics. chart: Nathan Yau on FlowingData"
+								}
+							],
+							"meta": {
+								"views": "785"
+							}
+						},
+						{
+							"id": "yt-2zcwfrkofba",
+							"kind": "short",
+							"title": "Proof Vox animators are genius #shorts",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/2ZCwFRKofbA"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/2ZCwFRKofbA/hqdefault.jpg",
+									"alt": "Proof Vox animators are genius #shorts"
+								},
+								{
+									"type": "youtube",
+									"src": "2ZCwFRKofbA",
+									"alt": "Proof Vox animators are genius #shorts"
+								}
+							],
+							"meta": {
+								"views": "36K"
+							}
+						}
+					]
+				},
+				{
+					"id": "music-and-sound",
+					"title": "music and sound",
+					"blurb": "why songs do what they do.",
+					"items": [
+						{
+							"id": "yt-wvn9-swvmjm",
+							"kind": "video",
+							"title": "The WEIRD Story of Ugly Notes in Pop Songs",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=wvn9-swvmJM"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/wvn9-swvmJM/hqdefault.jpg",
+									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
+								},
+								{
+									"type": "youtube",
+									"src": "wvn9-swvmJM",
+									"alt": "The WEIRD Story of Ugly Notes in Pop Songs"
+								}
+							],
+							"meta": {
+								"views": "3.2K",
+								"duration": "5:28"
+							}
+						},
+						{
+							"id": "yt-knt97rrpllc",
+							"kind": "video",
+							"title": "The Music Theory Behind Billie Eilish’s Emotional Songs",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=kNt97RrPllc"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/kNt97RrPllc/hqdefault.jpg",
+									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
+								},
+								{
+									"type": "youtube",
+									"src": "kNt97RrPllc",
+									"alt": "The Music Theory Behind Billie Eilish’s Emotional Songs"
+								}
+							],
+							"meta": {
+								"views": "11K",
+								"duration": "6:19"
+							}
+						},
+						{
+							"id": "yt-2zgfclq3hp8",
+							"kind": "short",
+							"title": "Why these 3 chords create *Instant* nostalgia",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/2zgfclq3hP8"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/2zgfclq3hP8/hqdefault.jpg",
+									"alt": "Why these 3 chords create *Instant* nostalgia"
+								},
+								{
+									"type": "youtube",
+									"src": "2zgfclq3hP8",
+									"alt": "Why these 3 chords create *Instant* nostalgia"
+								}
+							],
+							"meta": {
+								"views": "23K"
+							}
+						},
+						{
+							"id": "yt-faf5ami5hcg",
+							"kind": "short",
+							"title": "Olivia Rodrigo didn't WRITE drivers license",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/fAF5AMI5Hcg"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/fAF5AMI5Hcg/hqdefault.jpg",
+									"alt": "Olivia Rodrigo didn't WRITE drivers license"
+								},
+								{
+									"type": "youtube",
+									"src": "fAF5AMI5Hcg",
+									"alt": "Olivia Rodrigo didn't WRITE drivers license"
+								}
+							],
+							"meta": {
+								"views": "3.5K"
+							}
+						},
+						{
+							"id": "yt-6qxd7yv4pzg",
+							"kind": "video",
+							"title": "why drivers license hits different, visualized",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=6qxD7yV4pZg"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/6qxD7yV4pZg/hqdefault.jpg",
+									"alt": "why drivers license hits different, visualized"
+								},
+								{
+									"type": "youtube",
+									"src": "6qxD7yV4pZg",
+									"alt": "why drivers license hits different, visualized"
+								}
+							],
+							"meta": {
+								"views": "2.9K",
+								"duration": "8:30"
+							}
+						}
+					]
+				},
+				{
+					"id": "creators-and-storytelling",
+					"title": "creators and storytelling",
+					"blurb": "how the people who make things tell their stories.",
+					"items": [
+						{
+							"id": "yt-k7elvnw2frw",
+							"kind": "video",
+							"title": "and nobody got hurt",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=K7elVnw2fRw"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/K7elVnw2fRw/hqdefault.jpg",
+									"alt": "and nobody got hurt"
+								},
+								{
+									"type": "youtube",
+									"src": "K7elVnw2fRw",
+									"alt": "and nobody got hurt"
+								}
+							],
+							"meta": {
+								"views": "448",
+								"duration": "2:09"
+							}
+						},
+						{
+							"id": "yt-xuaysx7kzeu",
+							"kind": "video",
+							"title": "\"This can't end well\": MrBeast's Dark Origin Story",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=XuAysx7kZeU"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/XuAysx7kZeU/hqdefault.jpg",
+									"alt": "\"This can't end well\": MrBeast's Dark Origin Story"
+								},
+								{
+									"type": "youtube",
+									"src": "XuAysx7kZeU",
+									"alt": "\"This can't end well\": MrBeast's Dark Origin Story"
+								}
+							],
+							"meta": {
+								"views": "7.3K",
+								"duration": "30:08"
+							}
+						},
+						{
+							"id": "yt-diksehx-vyu",
+							"kind": "video",
+							"title": "Why every Johnny Harris video goes viral",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=dIKsEhX-vyU"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/dIKsEhX-vyU/hqdefault.jpg",
+									"alt": "Why every Johnny Harris video goes viral"
+								},
+								{
+									"type": "youtube",
+									"src": "dIKsEhX-vyU",
+									"alt": "Why every Johnny Harris video goes viral"
+								}
+							],
+							"meta": {
+								"views": "862K",
+								"duration": "5:47"
+							}
+						},
+						{
+							"id": "yt-8zi4bnc4u4c",
+							"kind": "video",
+							"title": "Why Casey Neistat’s Story Formula is So Dangerous",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=8zI4bnC4U4c"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/8zI4bnC4U4c/hqdefault.jpg",
+									"alt": "Why Casey Neistat’s Story Formula is So Dangerous"
+								},
+								{
+									"type": "youtube",
+									"src": "8zI4bnC4U4c",
+									"alt": "Why Casey Neistat’s Story Formula is So Dangerous"
+								}
+							],
+							"meta": {
+								"views": "9.7K",
+								"duration": "6:52"
+							}
+						},
+						{
+							"id": "yt-s3bd4cohzcs",
+							"kind": "video",
+							"title": "this youtuber is *totally* doing fine",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=s3bD4CohzCs"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/s3bD4CohzCs/hqdefault.jpg",
+									"alt": "this youtuber is *totally* doing fine"
+								},
+								{
+									"type": "youtube",
+									"src": "s3bD4CohzCs",
+									"alt": "this youtuber is *totally* doing fine"
+								}
+							],
+							"meta": {
+								"views": "630",
+								"duration": "4:46"
+							}
+						},
+						{
+							"id": "yt-mmgsyomc1ni",
+							"kind": "video",
+							"title": "3 (refreshing) ways Men can fight Sexual Assault",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=MMgSyOMC1NI"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/MMgSyOMC1NI/hqdefault.jpg",
+									"alt": "3 (refreshing) ways Men can fight Sexual Assault"
+								},
+								{
+									"type": "youtube",
+									"src": "MMgSyOMC1NI",
+									"alt": "3 (refreshing) ways Men can fight Sexual Assault"
+								}
+							],
+							"meta": {
+								"views": "720",
+								"duration": "6:53"
+							}
+						}
+					]
+				},
+				{
+					"id": "code-and-creative-work",
+					"title": "code and creative work",
+					"blurb": "making things, and making a living making them.",
+					"items": [
+						{
+							"id": "yt-ogmlsui4yj0",
+							"kind": "video",
+							"title": "4 HUGE mistakes to avoid in your first coding job",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=OGmlSUI4yJ0"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/OGmlSUI4yJ0/hqdefault.jpg",
+									"alt": "4 HUGE mistakes to avoid in your first coding job"
+								},
+								{
+									"type": "youtube",
+									"src": "OGmlSUI4yJ0",
+									"alt": "4 HUGE mistakes to avoid in your first coding job"
+								}
+							],
+							"meta": {
+								"views": "798",
+								"duration": "8:30"
+							}
+						},
+						{
+							"id": "yt-d1y9kvl13ho",
+							"kind": "video",
+							"title": "code anxiety",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=D1y9KvL13ho"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/D1y9KvL13ho/hqdefault.jpg",
+									"alt": "code anxiety"
+								},
+								{
+									"type": "youtube",
+									"src": "D1y9KvL13ho",
+									"alt": "code anxiety"
+								}
+							],
+							"meta": {
+								"views": "1K",
+								"duration": "9:20"
+							}
+						},
+						{
+							"id": "yt-ldiroeohek0",
+							"kind": "video",
+							"title": "my stanford coding degree is basically 1 idea",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=LDirOEohEK0"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/LDirOEohEK0/hqdefault.jpg",
+									"alt": "my stanford coding degree is basically 1 idea"
+								},
+								{
+									"type": "youtube",
+									"src": "LDirOEohEK0",
+									"alt": "my stanford coding degree is basically 1 idea"
+								}
+							],
+							"meta": {
+								"views": "1.1K",
+								"duration": "12:36"
+							}
+						},
+						{
+							"id": "yt-efikapj7kna",
+							"kind": "video",
+							"title": "Productivity is focusing on what matters",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/watch?v=EFikaPj7knA"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/EFikaPj7knA/hqdefault.jpg",
+									"alt": "Productivity is focusing on what matters"
+								},
+								{
+									"type": "youtube",
+									"src": "EFikaPj7knA",
+									"alt": "Productivity is focusing on what matters"
+								}
+							],
+							"meta": {
+								"views": "747",
+								"duration": "6:19"
+							}
+						},
+						{
+							"id": "yt-zjpxwva272k",
+							"kind": "short",
+							"title": "Why plants don’t set goals — how to blossom creatively",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/ZjpXwVA272k"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/ZjpXwVA272k/hqdefault.jpg",
+									"alt": "Why plants don’t set goals — how to blossom creatively"
+								},
+								{
+									"type": "youtube",
+									"src": "ZjpXwVA272k",
+									"alt": "Why plants don’t set goals — how to blossom creatively"
+								}
+							],
+							"meta": {
+								"views": "1K"
+							}
+						},
+						{
+							"id": "yt-1pqzhtfihem",
+							"kind": "short",
+							"title": "If creatives went to the doctor",
+							"blurb": "",
+							"links": [
+								{
+									"label": "watch on YouTube",
+									"url": "https://www.youtube.com/shorts/1pqzhtfihEM"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "https://i.ytimg.com/vi/1pqzhtfihEM/hqdefault.jpg",
+									"alt": "If creatives went to the doctor"
+								},
+								{
+									"type": "youtube",
+									"src": "1pqzhtfihEM",
+									"alt": "If creatives went to the doctor"
+								}
+							],
+							"meta": {
+								"views": "801"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "tools",
+			"title": "tools and platforms",
+			"blurb": "software built so other people can see and explore data.",
+			"near": {
+				"writing": 0.4
+			},
+			"trees": [
+				{
+					"id": "maps-and-platforms",
+					"title": "maps and platforms",
+					"blurb": "mapping and data platforms.",
+					"items": [
+						{
+							"id": "geo-spatial-data-platform",
+							"kind": "tool",
+							"title": "A mapping and data storytelling platform",
+							"blurb": "As lead software engineer at the Center on Rural Innovation, I helped create a first-of-its-kind data and mapping platform to democratize economic data in rural America. I helped present it at the National Governor's Association conference, for the US Department of Health & Human Services, and at Mastercard's Global Summit for Inclusive Growth.",
+							"links": [
+								{
+									"label": "see the platform",
+									"url": "https://ruralinnovation.us/our-work/research_mapping/"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/geo-spatial-data-platform/rom-detail-of-dasbhoard-and-map-orange.png",
+									"alt": "A map of the US with colored regions is behind a data dashboard"
+								}
+							]
+						},
+						{
+							"id": "periscopic-3d-map",
+							"kind": "project",
+							"title": "Upgrading Periscopic's 3D Mapping capabilities",
+							"blurb": "As a contractor, I added the ability to create & animate 3D maps to the renowned dataviz firm's core data platform. My engineering work now powers advanced geo-spatial interactives.",
+							"links": [
+								{
+									"label": "see the wealth map",
+									"url": "https://inclusivewealth.eig.org/wealthmap/"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/periscopic-3d-map/periscopic-map-work.png",
+									"alt": "A 3D map of the US with columns rising from counties, over a green basemap"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "networks",
+					"title": "networks",
+					"blurb": "seeing how connected things change.",
+					"items": [
+						{
+							"id": "d3-dynamic-graph-package",
+							"kind": "tool",
+							"title": "Graph Visualization package",
+							"blurb": "After conducting social-network analysis research at Stanford, I wanted to better understand and communicate change in dynamic networks. So I published a package: you can now visualize dynamic, evolving networks with a single line of code.",
+							"links": [
+								{
+									"label": "get the package",
+									"url": "https://www.npmjs.com/package/d3-dynamic-graph"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/d3-dynamic-graph-package/dynamic-graph.png",
+									"alt": "A large network diagram over a dark background"
+								}
+							]
+						},
+						{
+							"id": "positive-psychology-graph",
+							"kind": "tool",
+							"title": "Psychological Research Tool",
+							"blurb": "I worked with mental health professionals, researchers, and educators to build a tool showing the growth and connection between 19 highly influential researchers in Positive Psychology. It's an early, in-progress prototype built with web-scraping, SemanticScholar's API, and D3.",
+							"links": [
+								{
+									"label": "see the prototype",
+									"url": "https://davidnmora.github.io/positive-psych-vis/"
+								}
+							],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/positive-psychology-graph/citation-vis.png",
+									"alt": "A colorful network of citations over a dark background, with author filters and a time slider"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "writing",
+			"title": "writing and systems thinking",
+			"blurb": "ideas about how we communicate complex systems.",
+			"near": {},
+			"trees": [
+				{
+					"id": "systems-communication",
+					"title": "systems communication",
+					"blurb": "why not system communicators?",
+					"items": [
+						{
+							"id": "system-communicators",
+							"kind": "article",
+							"title": "We have science communicators -- why not system communicators?",
+							"blurb": "Science is hard, but we still learned to communicate it visually. I want system communication & system journalism to be a thing.",
+							"links": [],
+							"media": [
+								{
+									"type": "image",
+									"src": "/media/system-communicators/the-info-graphics-continuum-from-jan-christiansen.png",
+									"alt": "A timeline of info graphics from figurative to completely abstract"
+								}
+							],
+							"related": [
+								"yt-lrvcz7yozko"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

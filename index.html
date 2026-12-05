@@ -9,10 +9,20 @@
 		<style>
 			html, body { margin: 0; height: 100%; background: #f3f0ea; overflow: hidden; }
 			#stage { position: fixed; inset: 0; }
+			#welcome {
+				position: fixed; inset: 0 0 auto 0; padding: clamp(28px, 9vh, 96px) 24px 0;
+				text-align: center; pointer-events: none;
+				font: italic clamp(19px, 2.3vw, 30px)/1.5 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+				color: #4a4d53;
+			}
+			#welcome p { margin: 0 auto 0.3em; max-width: 26em; opacity: 0; animation: arrive 3.2s ease forwards; }
+			@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+			@media (prefers-reduced-motion: reduce) { #welcome p { animation-duration: 0.01s; } }
 		</style>
 	</head>
 	<body>
 		<div id="stage"></div>
+		<div id="welcome"></div>
 		<script type="module" src="/src/main.ts"></script>
 	</body>
 </html>

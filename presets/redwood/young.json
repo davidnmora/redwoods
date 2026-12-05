@@ -1,0 +1,22 @@
+{
+	"module": "redwood",
+	"name": "young",
+	"note": "A slim second-growth tree: branches most of the way down, no scar.",
+	"values": {
+		"seed": 41,
+		"height": 38,
+		"girth": 0.9,
+		"flare": 0.5,
+		"flareHeight": 2,
+		"furrows": 8,
+		"char": 0,
+		"fibres": 600,
+		"fibreLength": 2.4,
+		"fibreWidth": 0.14,
+		"crownStart": 0.28,
+		"branches": 46,
+		"branchLength": 6,
+		"spraySize": 2.4,
+		"stubs": 2
+	}
+}

@@ -55,13 +55,16 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
 Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 ### 1. Foundations
-- [~] Repo, Vite + TS + Three, pushed to GitHub
-- [~] Params registry (schema, presets on disk, panel)
-- [~] Lab shell with side-by-side variants
-- [~] Watercolor renderer ported from the study and generalised to many objects and pigments
-- [~] First-pass redwood (rough on purpose: it exists to exercise the renderer and the lab)
-- [~] Screenshot script
-- [~] Content model, seeded from the old site and the YouTube channel
+- [x] Repo, Vite + TS + Three
+- [ ] Pushed to GitHub
+- [x] Params registry (schema, presets on disk, panel)
+- [x] Lab shell with side-by-side variants (`/lab/redwood/`, self-test harness at `/lab/_selftest/`)
+- [x] Watercolor renderer ported from the study and generalised to many objects and pigments,
+      with inner pencil lines, depth haze, drifting mist and wind sway
+- [x] First-pass redwood (rough on purpose: it exists to exercise the renderer and the lab)
+- [x] Screenshot script
+- [x] Content model, seeded from the old site (8 pieces) and the YouTube channel (25 videos)
+- [x] Opening view on the home page: the grove above the mist, the welcome text (no squirrel yet)
 
 ### 2. Studies (in the labs)
 - [ ] Redwood: trunk silhouette, bark (fibre, furrows, fire scars), crown, foliage sprays, family circles
@@ -88,6 +91,16 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [ ] Accessibility: keyboard, reduced motion, screen readers via the HTML layer
 - [ ] Deploy, move the domain
 
+## Known rough edges
+
+- Ground strokes read as faint vertical hairs at the foot of a trunk from some angles.
+- Trunk facets show as a brick pattern up close; the bark wants longer, less regular fibre.
+- No cast shadows yet (the study had one for its single tree).
+- Stroke counts are fixed per tree: no level of detail for distant trees or for phones yet.
+- YouTube items have no blurbs (the channel pages carry no descriptions).
+- `public/media/system-communicators/` holds a 9 MB PNG that should be resized before launch.
+- The lab's bottom sheet covers part of the grid on a phone while it is open.
+
 ## Open questions
 
 - How the squirrel and a 60 m tree share a frame: stylised scale, or camera zoom, or both.
@@ -96,4 +109,4 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 ## Log
 
-- 2026-12-05: Plan agreed. Repo created. Phase 1 started.
+- 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
