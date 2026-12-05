@@ -17,3 +17,11 @@ Options: `--size WxH` `--mobile` `--dpr N` `--wait MS` `--timeout MS` `--out DIR
 `shots/`) `--name NAME` `--url BASE` `--frames N --every MS` `--full` `--gpu auto|metal|swiftshader`.
 Uses Metal (hardware ANGLE) if WebGL2 works there, else falls back to SwiftShader.
 If Chromium is missing: `npx playwright install chromium`.
+
+# scripts/drive.mjs
+
+Plays a page like a visitor and takes screenshots along the way, for behaviour a single frame
+cannot show: movement, focus, zooming, hover. `npm run drive -- --help` lists the steps.
+
+    npm run drive -- "/#ugly-notes" -- "wait 5000" "shot arrived" "overview on" "wait 3000" "shot whole"
+    npm run drive -- "/lab/motion/?shot=1&view=8" -- "down ArrowRight" "wait 300" "down Space" "frames jump 3 90"
