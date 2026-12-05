@@ -26,9 +26,14 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
 
 - **Jumps:** so nimble, so quick, so effortless. A beautiful arc to every jump. They stiffen
   their body as they go. And the way they use their tail.
-- **Redwoods:** huge, wise; trunks with a textured mix of blacks, browns and reds. (Reference photo
-  to come.)
-- **Fog:** much more occluding than a first guess, thickest towards the tops and behind the text.
+- **Redwoods:** huge, wise; trunks with a textured mix of blacks, browns and reds. His photos are
+  in `reference/`: the bark is shaggy, long strips hung from their top ends and peeling free,
+  silver-grey where weathered over cinnamon beneath, near-black in the furrows, with knots. The
+  trees stand in tight families a few steps apart, bare and straight for a long way up, leaning
+  slightly away from each other, the foliage thin and feathery and high.
+- **Fog:** very thick right above the tree tops, then much, much thinner going down. Two kinds
+  at once: a thin one between the camera and the scene, and one that moves between the trees in
+  depth. All of it moving very slowly.
 
 ## Decisions
 
@@ -75,8 +80,11 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [x] Opening view on the home page: the grove above the mist, the welcome text (no squirrel yet)
 
 ### 2. Studies (in the labs)
-- [ ] Redwood: trunk silhouette, bark (fibre, furrows, fire scars), crown, foliage sprays, family circles
-- [ ] Fog and mist: canopy-top mist, depth haze
+- [~] Redwood: second bark pass after the photos (hanging strips with pencil edges, silver over
+      cinnamon, knots); families clustered on the home page. Next: raggedness of the strips
+      (they are too tidy), thinner and more feathery foliage, shared root flare of a family.
+- [~] Fog: ceiling on the tree tops, three slow sheets in depth, thin veil in front, distance haze.
+      Next: a fog lab; light shafts.
 - [~] Squirrel body: first model (western gray: silver back, white belly, big frosted tail) as two
       rigid parts, body and tail, in `/lab/squirrel/`. Next: legs that move, a tail that bends
       along its length (spring chain) instead of swinging as one piece.
@@ -99,8 +107,9 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       first input
 
 ### 4. Content
-- [ ] Arriving at an item: framing, text around it, quietening the rest
-- [ ] Deep links and the plain-HTML layer
+- [~] Hanging items and arriving at one (framing, text around it, quietening the rest, deep
+      links): in progress in `src/world/hangings.ts`, as DOM cards over the painting
+- [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 
 ### 5. Launch
@@ -111,7 +120,6 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 ## Known rough edges
 
 - Ground strokes read as faint vertical hairs at the foot of a trunk from some angles.
-- Trunk facets show as a brick pattern up close; the bark wants longer, less regular fibre.
 - No cast shadows yet (the study had one for its single tree).
 - Stroke counts are fixed per tree: no level of detail for distant trees or for phones yet.
 - YouTube items have no blurbs (the channel pages carry no descriptions).
@@ -130,3 +138,4 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: Reference photos in. Bark reworked, families clustered, fog reshaped (ceiling + sheets, slow).
