@@ -94,7 +94,10 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       legs spread, in shoves; in the air it is long and stiff with the paws reaching; the tail is
       a chain, so a flick or a landing runs down it as a wave. `/lab/squirrel/` shows the parts
       in set poses; `/lab/motion/` is a bare tree to play on, with loops and slow motion.
-      Next: feet do not plant (no IK); paws turn with their legs; hind legs barely show in a climb.
+      Each foot is its own part with its own place on the surface: it plants, the body passes
+      over it, it lifts and swings to the next place; the four step at their own moments, and a
+      paw stays flat to the limb or bark whatever its leg is doing.
+      Next: legs are one stretchy bone (no elbow or knee); the far-side legs are hidden in a climb.
 - [~] Squirrel movement (`src/world/motion.ts`): scurry, climb, whisk round a trunk,
       crouch-and-spring jump with variable height, catch limbs and trunks. Tune at `/lab/motion/`
       or `/?tune`. Next: trajectory traces and A/B presets in the lab; a wobble at the tip of a

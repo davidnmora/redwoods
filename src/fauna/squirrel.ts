@@ -558,10 +558,14 @@ export interface SquirrelRig {
 		haunch: PaintData;
 		/** Head with muzzle, both ears, both eyes. */
 		head: PaintData;
-		/** ONE front leg with its paw (used twice, left and right). */
+		/** ONE front leg, shoulder to wrist, without its paw (used twice, left and right). */
 		fore: PaintData;
-		/** ONE hind leg: thigh and long foot (used twice). */
+		/** ONE hind leg, hip to ankle, without its foot (used twice). */
 		hind: PaintData;
+		/** A front paw: origin at the wrist, toes toward +x, flat on y = -sole. Used twice. */
+		forePaw: PaintData;
+		/** A hind foot: origin at the ankle, toes toward +x. Used twice. */
+		hindFoot: PaintData;
 		/** Exactly 5 segments, base to tip. */
 		tail: PaintData[];
 	};
@@ -579,7 +583,11 @@ export interface SquirrelRig {
 		rump: Vec3;
 	};
 	/** Scaled by `size`. */
-	lengths: { fore: number; hind: number; tailSegment: number };
+	/**
+	 * `fore` and `hind`: joint to the ground, standing. `foreLeg` and `hindLeg`: joint to the wrist
+	 * or ankle, where the paw or foot attaches. `sole`: how far that is above the ground.
+	 */
+	lengths: { fore: number; hind: number; foreLeg: number; hindLeg: number; sole: number; tailSegment: number };
 	size: number;
 }
 
@@ -848,11 +856,13 @@ export function createSquirrelRig(p: SquirrelParams): SquirrelRig {
 		],
 		pigment: legPigment
 	});
-	tube(forePaint, {
+	// the paw is its own part, so it can stay flat on a limb while the leg swings: origin at the wrist
+	const forePawPaint = builder();
+	tube(forePawPaint, {
 		spine: [
-			[-0.025, -0.268, 0],
-			[0.04, -0.272, 0],
-			[0.115, -0.272, 0]
+			[-0.025, 0.002, 0],
+			[0.04, -0.002, 0],
+			[0.115, -0.002, 0]
 		],
 		ref: [0, 0, 1],
 		sides: 5,
@@ -893,11 +903,13 @@ export function createSquirrelRig(p: SquirrelParams): SquirrelRig {
 		),
 		pigment: ({ normal }) => blend(withBelly(furPigment, normal[1], -0.35, -0.8), bellyPigment, 0.12)
 	});
-	tube(hindPaint, {
+	// the long hind foot, likewise its own part: origin at the ankle
+	const hindFootPaint = builder();
+	tube(hindFootPaint, {
 		spine: [
-			[-0.06, -0.244, 0],
-			[0.03, -0.246, 0],
-			[0.13, -0.246, 0]
+			[-0.06, 0.002, 0],
+			[0.03, 0, 0],
+			[0.13, 0, 0]
 		],
 		ref: [0, 0, 1],
 		sides: 5,
@@ -992,6 +1004,8 @@ export function createSquirrelRig(p: SquirrelParams): SquirrelRig {
 			head: headPaint.build({ height: 0.3 * S, radius: 0.3 * S }),
 			fore: forePaint.build({ height: FORE_LENGTH * S, radius: FORE_LENGTH * S }),
 			hind: hindPaint.build({ height: HIND_LENGTH * S, radius: HIND_LENGTH * S }),
+			forePaw: forePawPaint.build({ height: 0.06 * S, radius: 0.12 * S }),
+			hindFoot: hindFootPaint.build({ height: 0.06 * S, radius: 0.14 * S }),
 			tail
 		},
 		joints: {
@@ -1001,7 +1015,7 @@ export function createSquirrelRig(p: SquirrelParams): SquirrelRig {
 			hip: scale(HIP, S),
 			rump: scale(RIG_RUMP, S)
 		},
-		lengths: { fore: FORE_LENGTH * S, hind: HIND_LENGTH * S, tailSegment: L * S },
+		lengths: { fore: FORE_LENGTH * S, hind: HIND_LENGTH * S, foreLeg: 0.27 * S, hindLeg: 0.246 * S, sole: 0.034 * S, tailSegment: L * S },
 		size: S
 	};
 }

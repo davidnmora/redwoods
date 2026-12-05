@@ -223,9 +223,12 @@ function assemble(rig: SquirrelRig, pose: Pose): PaintData[] {
 		const [sx, sy, sz] = joints.shoulder;
 		const fore = chain(chest, translate([sx, sy, sz * side]), rotZ(pose.foreSwing), rotX(-pose.splay * side));
 		out.push(transformed(parts.fore, chain(fore, scaled(1, pose.foreScale, 1), mirror)));
+		// (in the lab the paws simply ride on the ends of the legs; in the world they plant: see world/rig.ts)
+		out.push(transformed(parts.forePaw, chain(fore, translate([0, -lengths.foreLeg * pose.foreScale, 0]), mirror)));
 		const [hx, hy, hz] = joints.hip;
 		const hind = chain(haunch, translate([hx, hy, hz * side]), rotZ(pose.hindSwing), rotX(-pose.splay * side));
 		out.push(transformed(parts.hind, chain(hind, scaled(1, pose.hindScale, 1), mirror)));
+		out.push(transformed(parts.hindFoot, chain(hind, translate([0, -lengths.hindLeg * pose.hindScale, 0]), mirror)));
 	}
 	let frame = chain(haunch, translate(joints.rump));
 	parts.tail.forEach((segment, i) => {
