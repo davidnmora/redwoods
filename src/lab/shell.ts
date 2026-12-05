@@ -4,6 +4,7 @@
 import { createPane, createPanel, type Panel } from '../params/panel';
 import { getPreset } from '../params/presets';
 import { diff, resolve, type LooseValues, type ParamDef } from '../params/schema';
+import { site } from '../util/url';
 import './lab.css';
 
 export interface LabVariant {
@@ -97,7 +98,7 @@ export function createLabShell(root: HTMLElement, opts: LabShellOptions): LabShe
 	const host = el('div', 'lab-host');
 	const bar = el('header', 'lab-bar');
 	const back = el('a', 'lab-back', '← labs');
-	back.href = '/lab/';
+	back.href = site('/lab/');
 	bar.append(back, el('h1', 'lab-title', opts.title));
 	if (opts.blurb) bar.append(el('p', 'lab-blurb', opts.blurb));
 	const actions = el('div', 'lab-actions');

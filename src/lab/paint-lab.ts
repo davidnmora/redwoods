@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { PaintData } from '../paint/data';
+import { Floor } from '../paint/floor';
 import { paintParams, type PaintLook } from '../paint/look';
 import { Painter, Stage, type Painted } from '../paint/painter';
 import type { LooseValues, ParamDef, Schema } from '../params/schema';
@@ -18,6 +19,8 @@ export interface PaintLabOptions<V> {
 	build(values: V): PaintData[];
 	/** How big the thing is, so the camera can start framed on it. */
 	frame(values: V): { height: number; radius: number };
+	/** Half the width of a square of ground round the origin, for shadows to fall on. None if left out. */
+	floor?: number;
 }
 
 export function createPaintLab<V>(opts: PaintLabOptions<V>) {
@@ -76,6 +79,8 @@ export function createPaintLab<V>(opts: PaintLabOptions<V>) {
 			let slot = slots.find((s) => s.key === key && !next.includes(s));
 			if (!slot) {
 				slot = { stage: new Stage(), painted: [], key };
+				const half = opts.floor;
+				if (half) slot.stage.floor = new Floor({ minX: -half, maxX: half, minZ: -half, maxZ: half });
 				for (const data of opts.build(valuesOf(i))) {
 					const painted = painter.createPainted(data);
 					slot.painted.push(painted);

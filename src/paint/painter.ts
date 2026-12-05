@@ -1,10 +1,13 @@
 // Paints one frame of a stage as watercolor. The passes, in order:
 //
+//   shadow     (with a floor, when ground is in view) every mesh flattened onto the ground along
+//              the sun into a ground-space texture, then blurred twice
 //   wash       every mesh into two textures at once: "pigment" (colour, mask) and "aux"
 //              (thing id, fog, tone), sharing one depth texture
+//   trail      (with a floor, when the pointer has moved over it) dabs into its trail texture
 //   strokes    brush strokes, each hidden as a whole if its anchor is behind something
 //   blur       soft copies of the pigment and of the strokes (the bleed of wet paint)
-//   composite  paper x pigment, then the pencil line
+//   composite  paper x ground (shadow, trail) x pigment, then the pencil line
 //
 // Three.js is used as plumbing (scene graph, matrices, buffers, render targets); the shaders and
 // the order of passes are ours. A view may be a rectangle of the canvas, so a lab can paint
@@ -13,6 +16,7 @@
 import * as THREE from 'three';
 import { rgb } from '../params/schema';
 import type { PaintData } from './data';
+import { SHADOW_SIZE, type Floor } from './floor';
 import type { PaintLook } from './look';
 import * as shaders from './shaders';
 
@@ -40,6 +44,8 @@ export interface Painted {
 export class Stage {
 	readonly wash = new THREE.Scene();
 	readonly strokes = new THREE.Scene();
+	/** The ground the wash casts its shadows on and the pointer marks; none by default. */
+	floor: Floor | null = null;
 	add(p: Painted) {
 		this.wash.add(p.wash);
 		this.strokes.add(p.strokes);
@@ -63,6 +69,20 @@ interface Sized {
 	strokesPing: THREE.WebGLRenderTarget;
 	strokesBlur: THREE.WebGLRenderTarget;
 }
+
+/** The shadow, at a fixed size whatever the canvas: raw, blurred, and blurred wide at a quarter size. */
+interface Shadow {
+	raw: THREE.WebGLRenderTarget;
+	ping: THREE.WebGLRenderTarget;
+	sharp: THREE.WebGLRenderTarget;
+	softPing: THREE.WebGLRenderTarget;
+	soft: THREE.WebGLRenderTarget;
+}
+
+/** Dabs drawn per draw call. */
+const DAB_BATCH = 512;
+/** How far the green is flicked round a mark, as a multiple of its radius. */
+const HALO = 3;
 
 const CORNERS = new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]);
 
@@ -90,6 +110,11 @@ export class Painter {
 	private paperMaterial: THREE.RawShaderMaterial;
 	private blurMaterial: THREE.RawShaderMaterial;
 	private compositeMaterial: THREE.RawShaderMaterial;
+	private shadowMaterial: THREE.RawShaderMaterial;
+	private dabMaterial: THREE.RawShaderMaterial;
+	private dabs: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.RawShaderMaterial>;
+	private shadow: Shadow | null = null;
+	private trails = new Map<Floor, THREE.WebGLRenderTarget>();
 	private quad: THREE.Mesh;
 	private flatCamera = new THREE.Camera();
 
@@ -176,6 +201,27 @@ export class Painter {
 			uStep: { value: new THREE.Vector2() }
 		});
 		this.compositeMaterial = raw(shaders.fullscreenVS, shaders.compositeFS, {
+			uTime: this.shared.uTime,
+			uFog: this.shared.uFog,
+			uMist: this.shared.uMist,
+			uSheets: this.shared.uSheets,
+			uFloorOn: { value: 0 },
+			uInvViewProj: { value: new THREE.Matrix4() },
+			uEye: { value: new THREE.Vector3() },
+			uPixelAngle: { value: 0.001 },
+			uFloorBounds: { value: new THREE.Vector4() },
+			uShadow: { value: null },
+			uShadowSoft: { value: null },
+			uShadowWindow: { value: new THREE.Vector4(0, 0, 1, 1) },
+			uShadowOn: { value: 0 },
+			uTrail: { value: null },
+			uTrailWindow: { value: new THREE.Vector4(0, 0, 1, 1) },
+			uTrailOn: { value: 0 },
+			uFloorAmounts: { value: new THREE.Vector4() },
+			uTrailGaps: { value: 0 },
+			uShadowColor: { value: new THREE.Vector3() },
+			uDirt: { value: new THREE.Vector3() },
+			uGrass: { value: new THREE.Vector3() },
 			uPaperTex: { value: null },
 			uPigment: { value: null },
 			uPigmentBlur: { value: null },
@@ -198,6 +244,47 @@ export class Painter {
 			uPencil: { value: new THREE.Vector3(0.33, 0.345, 0.37) },
 			uVeil: { value: new THREE.Vector4(0, 0.6, 0.3, 0) }
 		});
+
+		this.shadowMaterial = raw(
+			shaders.shadowVS,
+			shaders.shadowFS,
+			{ ...this.shared, uWindow: { value: new THREE.Vector4(0, 0, 1, 1) }, uShadowLength: { value: 0.3 } },
+			{
+				side: THREE.DoubleSide,
+				transparent: true,
+				blending: THREE.CustomBlending,
+				blendEquation: THREE.MaxEquation,
+				blendSrc: THREE.OneFactor,
+				blendDst: THREE.OneFactor
+			}
+		);
+		this.dabMaterial = raw(
+			shaders.dabVS,
+			shaders.dabFS,
+			{
+				uWindow: { value: new THREE.Vector4(0, 0, 1, 1) },
+				uViewProj: { value: new THREE.Matrix4() },
+				uNearFar: { value: new THREE.Vector2(0.1, 100) },
+				uDepth: { value: null },
+				uHalo: { value: HALO }
+			},
+			{
+				transparent: true,
+				blending: THREE.CustomBlending,
+				blendEquation: THREE.MaxEquation,
+				blendSrc: THREE.OneFactor,
+				blendDst: THREE.OneFactor
+			}
+		);
+		const dabQuads = new THREE.InstancedBufferGeometry();
+		dabQuads.setAttribute('position', new THREE.BufferAttribute(CORNERS, 3));
+		dabQuads.setIndex([0, 1, 2, 2, 1, 3]);
+		const dabAttribute = new THREE.InstancedBufferAttribute(new Float32Array(DAB_BATCH * 3), 3);
+		dabAttribute.setUsage(THREE.DynamicDrawUsage);
+		dabQuads.setAttribute('iDab', dabAttribute);
+		dabQuads.instanceCount = 0;
+		this.dabs = new THREE.Mesh(dabQuads, this.dabMaterial);
+		this.dabs.frustumCulled = false;
 
 		const triangle = new THREE.BufferGeometry();
 		triangle.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -309,6 +396,7 @@ export class Painter {
 
 		camera.aspect = width / height;
 		camera.updateProjectionMatrix();
+		camera.updateMatrixWorld();
 
 		// what every pass agrees on
 		const angle = (look.sunAngle * Math.PI) / 180;
@@ -323,11 +411,19 @@ export class Painter {
 		renderer.setScissorTest(false);
 		renderer.setClearColor(0x000000, 0);
 
+		// shadow
+		const floor = stage.floor;
+		const shadowWindow = floor && (look.shadow > 0 || look.groundWash > 0) ? floor.shadowWindow(camera) : null;
+		if (shadowWindow) this.castShadow(stage, camera, look, shadowWindow);
+
 		// wash
 		renderer.setRenderTarget(sized.scene);
 		renderer.clear(true, true, false);
 		camera.layers.enableAll();
 		renderer.render(stage.wash, camera);
+
+		// trail
+		if (floor?.pending.length) this.pressDabs(floor, camera, sized);
 
 		// strokes
 		const stroke = this.strokeMaterial.uniforms;
@@ -372,6 +468,7 @@ export class Painter {
 		c.uInnerLines.value = look.innerLines;
 		c.uPencil.value.set(...rgb(look.pencil));
 		c.uVeil.value.set(look.veil, look.veilFrom, look.veilSoftness, time * look.mistDrift);
+		this.floorUniforms(floor, shadowWindow, camera, look, height);
 
 		const left = Math.round(view.x * dpr);
 		const bottom = this.canvas.height - Math.round(view.y * dpr) - height;
@@ -394,12 +491,128 @@ export class Painter {
 			this.eraser,
 			this.paperMaterial,
 			this.blurMaterial,
-			this.compositeMaterial
+			this.compositeMaterial,
+			this.shadowMaterial,
+			this.dabMaterial
 		]) {
 			m.dispose();
 		}
+		const s = this.shadow;
+		if (s) for (const t of [s.raw, s.ping, s.sharp, s.softPing, s.soft]) t.dispose();
+		for (const t of this.trails.values()) t.dispose();
+		this.dabs.geometry.dispose();
 		this.quad.geometry.dispose();
 		this.renderer.dispose();
+	}
+
+	/** Every wash mesh flattened onto the ground along the sun, into the shadow window; then blurred. */
+	private castShadow(stage: Stage, camera: THREE.PerspectiveCamera, look: PaintLook, window: number[]) {
+		const renderer = this.renderer;
+		if (!this.shadow) {
+			const options: THREE.RenderTargetOptions = {
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				generateMipmaps: false,
+				depthBuffer: false
+			};
+			const target = (size: number) => new THREE.WebGLRenderTarget(size, size, options);
+			const quarter = SHADOW_SIZE >> 2;
+			this.shadow = {
+				raw: target(SHADOW_SIZE),
+				ping: target(SHADOW_SIZE),
+				sharp: target(SHADOW_SIZE),
+				softPing: target(quarter),
+				soft: target(quarter)
+			};
+		}
+		const s = this.shadow;
+		const u = this.shadowMaterial.uniforms;
+		u.uWindow.value.set(window[0], window[1], window[2], window[3]);
+		u.uShadowLength.value = look.shadowLength;
+		renderer.setRenderTarget(s.raw);
+		renderer.clear(true, false, false);
+		camera.layers.enableAll();
+		stage.wash.overrideMaterial = this.shadowMaterial;
+		renderer.render(stage.wash, camera);
+		stage.wash.overrideMaterial = null;
+		this.blur(s.raw.texture, s.ping, s.sharp, 1);
+		this.blur(s.sharp.texture, s.softPing, s.soft, 1.6);
+	}
+
+	/** The dabs the floor has gathered since the last frame, pressed into its trail texture. */
+	private pressDabs(floor: Floor, camera: THREE.PerspectiveCamera, sized: Sized) {
+		const renderer = this.renderer;
+		let trail = this.trails.get(floor);
+		if (!trail) {
+			trail = new THREE.WebGLRenderTarget(floor.trailSize[0], floor.trailSize[1], {
+				format: THREE.RGFormat,
+				type: THREE.UnsignedByteType,
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				generateMipmaps: false,
+				depthBuffer: false
+			});
+			this.trails.set(floor, trail);
+			renderer.setRenderTarget(trail);
+			renderer.clear(true, false, false);
+		}
+		const u = this.dabMaterial.uniforms;
+		const w = floor.trailWindow;
+		u.uWindow.value.set(w[0], w[1], w[2], w[3]);
+		u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+		u.uNearFar.value.set(camera.near, camera.far);
+		u.uDepth.value = sized.scene.depthTexture;
+		renderer.setRenderTarget(trail);
+		const attribute = this.dabs.geometry.getAttribute('iDab') as THREE.InstancedBufferAttribute;
+		const all = floor.pending;
+		for (let start = 0; start < all.length; start += DAB_BATCH * 3) {
+			const batch = all.slice(start, start + DAB_BATCH * 3);
+			(attribute.array as Float32Array).set(batch);
+			attribute.clearUpdateRanges();
+			attribute.addUpdateRange(0, batch.length);
+			attribute.needsUpdate = true;
+			this.dabs.geometry.instanceCount = batch.length / 3;
+			renderer.render(this.dabs, this.flatCamera);
+		}
+		floor.pending.length = 0;
+		floor.marked = true;
+	}
+
+	/** Tell the composite where the ground is and what lies on it (or that there is none). */
+	private floorUniforms(
+		floor: Floor | null,
+		shadowWindow: number[] | null,
+		camera: THREE.PerspectiveCamera,
+		look: PaintLook,
+		height: number
+	) {
+		const c = this.compositeMaterial.uniforms;
+		const trail = floor ? this.trails.get(floor) : undefined;
+		const on = !!floor && (!!shadowWindow || !!trail);
+		c.uFloorOn.value = on ? 1 : 0;
+		if (!floor || !on) return;
+		c.uInvViewProj.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
+		c.uEye.value.setFromMatrixPosition(camera.matrixWorld);
+		c.uPixelAngle.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / height;
+		const b = floor.bounds;
+		c.uFloorBounds.value.set(b.minX, b.minZ, b.maxX, b.maxZ);
+		c.uShadowOn.value = shadowWindow ? 1 : 0;
+		if (shadowWindow && this.shadow) {
+			c.uShadow.value = this.shadow.sharp.texture;
+			c.uShadowSoft.value = this.shadow.soft.texture;
+			c.uShadowWindow.value.set(shadowWindow[0], shadowWindow[1], shadowWindow[2], shadowWindow[3]);
+		}
+		c.uTrailOn.value = trail ? 1 : 0;
+		if (trail) {
+			c.uTrail.value = trail.texture;
+			const w = floor.trailWindow;
+			c.uTrailWindow.value.set(w[0], w[1], w[2], w[3]);
+		}
+		c.uFloorAmounts.value.set(look.shadow, look.groundWash, look.trail, look.grassAmount);
+		c.uTrailGaps.value = look.trailGaps;
+		c.uShadowColor.value.set(...rgb(look.shadowColor));
+		c.uDirt.value.set(...rgb(look.dirt));
+		c.uGrass.value.set(...rgb(look.grass));
 	}
 
 	private pass(material: THREE.RawShaderMaterial) {

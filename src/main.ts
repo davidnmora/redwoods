@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { forest } from './content/forest';
 import { createSquirrelRig, squirrelParams } from './fauna/squirrel';
 import { createRedwood, redwoodParams, type ExtraLimb } from './flora/redwood';
+import { Floor } from './paint/floor';
 import { paintParams } from './paint/look';
 import { Painter, Stage } from './paint/painter';
 import { getPreset } from './params/presets';
@@ -255,6 +256,7 @@ let pinch = 0;
 
 let drag: { id: number; x: number; y: number; moved: number } | null = null;
 painter.canvas.addEventListener('pointerdown', (e) => {
+	floor.lift();
 	fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 	if (fingers.size === 2) {
 		const [a, b] = [...fingers.values()];
@@ -267,6 +269,10 @@ painter.canvas.addEventListener('pointerdown', (e) => {
 });
 painter.canvas.addEventListener('pointermove', (e) => {
 	if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+	// A mark on the ground wherever the pointer passes over it: a mouse with no button held, or
+	// one finger dragging (which also moves the view, as below).
+	if (e.pointerType === 'mouse' ? e.buttons === 0 : fingers.size === 1) markGround(e);
+	else floor.lift();
 	if (fingers.size === 2 && pinch > 0) {
 		const [a, b] = [...fingers.values()];
 		const spread = Math.hypot(a.x - b.x, a.y - b.y);
@@ -290,6 +296,7 @@ painter.canvas.addEventListener('pointermove', (e) => {
 	setGoal(focus.x, focus.y);
 });
 const release = (e: PointerEvent) => {
+	if (e.pointerType !== 'mouse') floor.lift();
 	fingers.delete(e.pointerId);
 	if (fingers.size < 2) pinch = 0;
 	if (!drag || drag.id !== e.pointerId) return;
@@ -305,6 +312,8 @@ const release = (e: PointerEvent) => {
 };
 painter.canvas.addEventListener('pointerup', release);
 painter.canvas.addEventListener('pointercancel', release);
+// (over a card or a button the canvas has no events: the mark breaks there, not drawn across)
+painter.canvas.addEventListener('pointerleave', () => floor.lift());
 function setGoal(x: number, y: number) {
 	goal = { x, y: Math.max(0, y) };
 	goalBest = Infinity;
@@ -359,6 +368,18 @@ const wayfinding = createWayfinding({
 });
 const forestLeft = placed[0].x - 18;
 const forestRight = placed[placed.length - 1].x + 18;
+
+// --- the ground: shadows, and the marks the pointer leaves -------------------------------------
+// Wide enough for the whole row and its margins, deep enough for the band the trees stand in and
+// a little of the forest behind; it reaches forward to under the camera.
+const floor = new Floor({ minX: forestLeft - 25, maxX: forestRight + 25, minZ: -45, maxZ: 40 });
+stage.floor = floor;
+function markGround(e: PointerEvent) {
+	const r = painter.canvas.getBoundingClientRect();
+	const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+	const y = 1 - ((e.clientY - r.top) / r.height) * 2;
+	floor.drawTo(camera, x, y, look.trailRadius);
+}
 const hazeClose = look.haze;
 const ceilingClose = look.mist;
 const sheetsClose = look.sheets;

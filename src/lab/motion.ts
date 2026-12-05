@@ -10,6 +10,7 @@ import { Painter, Stage } from '../paint/painter';
 import { createPane, createPanel } from '../params/panel';
 import { getPreset } from '../params/presets';
 import { resolve } from '../params/schema';
+import { site } from '../util/url';
 import { createBends } from '../world/bends';
 import { buildClimbable } from '../world/climb';
 import { createSquirrelState, motionParams, step, type Input } from '../world/motion';
@@ -79,7 +80,7 @@ let slow = Number(query.get('slow')) || 1;
 let loopTime = 0;
 
 const bar = document.getElementById('bar') as HTMLElement;
-bar.innerHTML = '<a href="/lab/">← labs</a><strong>Squirrel movement</strong>';
+bar.innerHTML = `<a href="${site('/lab/')}">← labs</a><strong>Squirrel movement</strong>`;
 const buttons: HTMLButtonElement[] = [];
 for (const name of ['keys', ...Object.keys(loops)]) {
 	const b = document.createElement('button');

@@ -40,6 +40,20 @@ export const paintParams = defineParams('paint', 'Paint', {
 		veilFrom: num(0.6, 0, 1.2, { hint: 'How far up the view the veil begins' }),
 		veilSoftness: num(0.3, 0.02, 0.8)
 	}),
+	...folder('Ground', {
+		shadow: num(0.5, 0, 1, { hint: 'Strength of the shadows on the ground' }),
+		shadowLength: num(0.22, 0, 1, {
+			hint: 'How far shadows reach, as a share of the true length for this sun (1 = true; tall trees throw very long ones)'
+		}),
+		shadowColor: color('#8a8290', { hint: 'A cool grey-violet-brown: shade on a forest floor in fog' }),
+		groundWash: num(0.2, 0, 1, { hint: 'A faint warm wash round the feet of things' }),
+		trail: num(0.38, 0, 1, { hint: 'Strength of the marks the pointer leaves on the ground' }),
+		trailRadius: num(0.39, 0.05, 2, { hint: 'Half the width of a mark, in world units (so nearer marks look wider)' }),
+		trailGaps: num(0.6, 0, 1, { hint: 'Tiny skips where the paper shows through a mark, as if dry-brushed' }),
+		dirt: color('#8f6040', { hint: 'The earth a mark turns up' }),
+		grass: color('#5d8a3c', { hint: 'Moss and grass flicked about a mark' }),
+		grassAmount: num(0.45, 0, 1, { hint: 'How much green there is round a mark' })
+	}),
 	...folder('Air', {
 		wind: num(0.4, 0, 2),
 		animate: bool(true)

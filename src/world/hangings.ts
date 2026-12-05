@@ -5,6 +5,7 @@
 // Everything here is DOM over the canvas. Per frame we only write `transform` and `opacity`, and
 // only for what is on screen; there are no layout reads.
 
+import { site } from '../util/url';
 import * as THREE from 'three';
 import type { Forest, Item } from '../content/forest';
 import type { Climbable } from './climb';
@@ -196,7 +197,7 @@ function picture(item: Item, w: number, h: number, parent: HTMLElement, lazy = t
 	img.draggable = false;
 	img.width = w;
 	img.height = h;
-	img.src = media.src;
+	img.src = site(media.src);
 	img.addEventListener('error', () => {
 		img.remove();
 		const tag = el('div', 'tag', box);

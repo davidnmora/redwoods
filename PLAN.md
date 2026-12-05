@@ -65,6 +65,10 @@ Roughly in order of how much they would be noticed.
   trajectory traces and A/B presets would help.
 - **Redwood:** bark strips are too tidy next to the photo; foliage should be thinner and more
   feathery; a family should share a root flare.
+- **Ground** (`src/paint/floor.ts`; painted in the composite, not a mesh): with the home page's
+  sun most trunk shadows fall hidden behind the trunks, so close in the shade reads as one soft
+  band; the bark strokes that hang below the foot of a trunk sit over the ground; marks drawn
+  near the bottom of the close view are out of frame when zoomed out.
 - **Phones:** nothing has been tried on a real device. No reduced stroke counts or resolution
   tiers for slow GPUs yet; pinch and touch are tested only in emulation.
 - **YouTube blurbs are empty** (the channel pages carry no descriptions): the owner to write.

@@ -11,6 +11,10 @@ in the same commit when a change makes them wrong.
 Node 22 (`nvm use`). `npm run dev` (site at `/`, labs at `/lab/`), `npm run check` (types),
 `npm run build`.
 
+`docs/` is the built site, served by GitHub Pages from `main` at `/redwoods/`. Never edit it by
+hand. `npm run build` rewrites it; commit it when a change should go live. Name pages and files
+through `site()` (`src/util/url.ts`), never a bare `/path`, or they break under `/redwoods/`.
+
 ## You cannot judge this by reading the code. Look at it.
 
 - `npm run shoot -- "<path>"` takes a screenshot into `shots/`; open the PNG.

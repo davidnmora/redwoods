@@ -23,7 +23,7 @@ would not exist without their work.
 | Command | What |
 | --- | --- |
 | `npm run dev` | Dev server. Presets and content can be saved to disk from the page. |
-| `npm run build` | Type-check, then build to `dist/`. |
+| `npm run build` | Type-check, then build to `docs/`, which GitHub Pages serves from `main`. Commit it to publish. |
 | `npm run check` | Type-check only. |
 | `npm run shoot -- <path>` | Headless screenshot of a page into `shots/` (see `scripts/README.md`). |
 | `npm run drive -- <path> -- <steps>` | Play a page (keys, pointer, waits) with screenshots along the way. |

@@ -1,4 +1,5 @@
 // The lab index page: a plain list of labs. Add a lab by adding one line to LABS.
+import { site } from '../util/url';
 import './lab.css';
 
 interface LabEntry {
@@ -22,7 +23,7 @@ const list = document.createElement('ul');
 for (const lab of LABS) {
 	const li = document.createElement('li');
 	const a = document.createElement('a');
-	a.href = lab.path;
+	a.href = site(lab.path);
 	const strong = document.createElement('strong');
 	strong.textContent = lab.title;
 	a.append(strong, lab.blurb);
