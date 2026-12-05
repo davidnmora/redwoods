@@ -1,0 +1,15 @@
+{
+	"module": "squirrel",
+	"name": "juvenile",
+	"note": "A young squirrel: big head and ears, slim body, a tail still filling out.",
+	"values": {
+		"seed": 31,
+		"size": 1.1,
+		"plumpness": 0.8,
+		"headSize": 1.25,
+		"earSize": 1.3,
+		"tailBushiness": 0.75,
+		"tailLength": 0.85,
+		"tailCurl": 1.7
+	}
+}

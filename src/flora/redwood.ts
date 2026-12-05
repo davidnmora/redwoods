@@ -65,7 +65,20 @@ export type RedwoodParams = Values<typeof redwoodParams.schema>;
 const TAU = Math.PI * 2;
 const UP: Vec3 = [0, 1, 0];
 
-export function createRedwood(p: RedwoodParams): PaintData {
+/** The tree's bones, for anything that climbs it: all in the tree's own space. */
+export interface RedwoodSkeleton {
+	height: number;
+	/** The trunk's centre and average radius at even steps of height, ground to tip. */
+	trunk: { x: number; y: number; z: number; r: number }[];
+	/** Each limb's spine from the trunk outwards. `live` limbs carry foliage; the rest are stubs. */
+	limbs: { spine: Vec3[]; live: boolean }[];
+}
+
+export interface RedwoodData extends PaintData {
+	skeleton: RedwoodSkeleton;
+}
+
+export function createRedwood(p: RedwoodParams): RedwoodData {
 	const random = createRandom(p.seed);
 	const seed = p.seed * 31;
 	const paint = new PaintBuilder(random);
@@ -197,6 +210,7 @@ export function createRedwood(p: RedwoodParams): PaintData {
 	const foliage: { a: Vec3; b: Vec3; c: Vec3; area: number; normal: Vec3; tangent: Vec3; pigment: Pigment }[] = [];
 	const branchBark: Pigment = { light: mix(brown, red, 0.3), dark: mix(black, brown, 0.3) };
 	let widest = p.girth + p.flare;
+	const limbs: RedwoodSkeleton['limbs'] = [];
 
 	/** A tapering limb along a drooping path. Returns the points of its spine. */
 	function limb(t: number, angle: number, length: number, droop: number, upturn: number, id: number) {
@@ -286,6 +300,7 @@ export function createRedwood(p: RedwoodParams): PaintData {
 		const length = p.branchLength * shape * random.range(0.65, 1.2);
 		const id = 0.45 + random() * 0.5;
 		const { spine, out, side } = limb(t, angle, length, p.droop * random.range(0.6, 1.3), p.upturn * random.range(0.5, 1.4), id);
+		limbs.push({ spine, live: true });
 		widest = Math.max(widest, length + p.spraySize);
 		for (let s = 0; s < p.sprays; s++) {
 			const along = p.sprays > 1 ? 0.22 + (0.78 * s) / (p.sprays - 1) : 1;
@@ -308,7 +323,8 @@ export function createRedwood(p: RedwoodParams): PaintData {
 	// Dead stubs on the bare trunk.
 	for (let i = 0; i < p.stubs; i++) {
 		const t = random.range(0.12, Math.max(0.13, p.crownStart - 0.02));
-		limb(t, random() * TAU, random.range(0.6, 2.4), random.range(-0.1, 0.5), 0, trunkId + 0.12);
+		const stub = limb(t, random() * TAU, random.range(0.6, 2.4), random.range(-0.1, 0.5), 0, trunkId + 0.12);
+		limbs.push({ spine: stub.spine, live: false });
 	}
 
 	// --- needles: short strokes that follow each spray outwards --------------------------------
@@ -330,5 +346,12 @@ export function createRedwood(p: RedwoodParams): PaintData {
 		paint.stroke(position, tangent, tri.normal, length, length * random.range(0.26, 0.42), pigment, 0.92, 0.35);
 	}
 
-	return paint.build({ height: H, radius: widest });
+	const trunk: RedwoodSkeleton['trunk'] = [];
+	for (let i = 0; i <= 48; i++) {
+		const t = i / 48;
+		const c = centre(t);
+		const column = p.girth * (0.035 + 0.965 * Math.pow(1 - t, p.taper));
+		trunk.push({ x: c[0], y: c[1], z: c[2], r: column + p.flare * Math.exp(-(t * H) / p.flareHeight) * 0.62 });
+	}
+	return { ...paint.build({ height: H, radius: widest }), skeleton: { height: H, trunk, limbs } };
 }

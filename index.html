@@ -14,8 +14,12 @@
 				text-align: center; pointer-events: none;
 				font: italic clamp(19px, 2.3vw, 30px)/1.5 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 				color: #4a4d53;
+				text-shadow: 0 0 6px #f3f0ea, 0 0 14px #f3f0ea, 0 0 22px #f3f0ea;
 			}
 			#welcome p { margin: 0 auto 0.3em; max-width: 26em; opacity: 0; animation: arrive 3.2s ease forwards; }
+			#welcome { transition: opacity 1.6s ease; }
+			#welcome .hint { font-style: normal; font-size: 0.62em; letter-spacing: 0.04em; margin-top: 1.1em; color: #5a5d63; }
+			body.awake #welcome { opacity: 0; }
 			@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 			@media (prefers-reduced-motion: reduce) { #welcome p { animation-duration: 0.01s; } }
 		</style>

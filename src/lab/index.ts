@@ -7,7 +7,10 @@ interface LabEntry {
 	blurb: string;
 }
 
-const LABS: LabEntry[] = [{ path: '/lab/redwood/', title: 'Redwood', blurb: 'Redwood: trunk, bark, crown' }];
+const LABS: LabEntry[] = [
+	{ path: '/lab/redwood/', title: 'Redwood', blurb: 'Redwood: trunk, bark, crown' },
+	{ path: '/lab/squirrel/', title: 'Squirrel', blurb: 'Squirrel: body, head, tail' }
+];
 
 const app = document.getElementById('app')!;
 const h1 = document.createElement('h1');

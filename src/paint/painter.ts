@@ -28,6 +28,8 @@ export interface Rect {
 export interface Painted {
 	wash: THREE.Mesh;
 	strokes: THREE.Mesh;
+	/** Both halves, for anything that needs to pose the thing freely: apply the same transform to each. */
+	parts: THREE.Mesh[];
 	bounds: PaintData['bounds'];
 	setPosition(x: number, y: number, z: number): void;
 	setRotationY(radians: number): void;
@@ -79,6 +81,9 @@ export class Painter {
 	};
 	private washMaterial: THREE.RawShaderMaterial;
 	private strokeMaterial: THREE.RawShaderMaterial;
+	/** The same two, for things that stand clear of fog and mist. */
+	private washClear: THREE.RawShaderMaterial;
+	private strokeClear: THREE.RawShaderMaterial;
 	private paperMaterial: THREE.RawShaderMaterial;
 	private blurMaterial: THREE.RawShaderMaterial;
 	private compositeMaterial: THREE.RawShaderMaterial;
@@ -137,6 +142,24 @@ export class Painter {
 				blendDstAlpha: THREE.OneMinusSrcAlphaFactor
 			}
 		);
+		// Clones would copy the uniforms; these must share them, so they are built by hand.
+		this.washClear = raw(shaders.washVS, shaders.washFS, this.washMaterial.uniforms, {
+			depthTest: true,
+			depthWrite: true,
+			side: THREE.DoubleSide,
+			defines: { CLEAR: 1 }
+		});
+		this.strokeClear = raw(shaders.strokeVS, shaders.strokeFS, this.strokeMaterial.uniforms, {
+			transparent: true,
+			side: THREE.DoubleSide,
+			blending: THREE.CustomBlending,
+			blendEquation: THREE.AddEquation,
+			blendSrc: THREE.OneFactor,
+			blendDst: THREE.OneMinusSrcAlphaFactor,
+			blendSrcAlpha: THREE.OneFactor,
+			blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+			defines: { CLEAR: 1 }
+		});
 		this.paperMaterial = raw(shaders.fullscreenVS, shaders.paperFS, {
 			uDpr: { value: 1 },
 			uPaper: { value: new THREE.Vector3(1, 1, 1) }
@@ -165,7 +188,8 @@ export class Painter {
 			uWobble: { value: 1 },
 			uOutline: { value: 1 },
 			uInnerLines: { value: 0.5 },
-			uPencil: { value: new THREE.Vector3(0.33, 0.345, 0.37) }
+			uPencil: { value: new THREE.Vector3(0.33, 0.345, 0.37) },
+			uVeil: { value: new THREE.Vector4(0, 0.6, 0.3, 0) }
 		});
 
 		const triangle = new THREE.BufferGeometry();
@@ -174,15 +198,15 @@ export class Painter {
 		this.quad.frustumCulled = false;
 	}
 
-	/** Turn a generator's output into something a stage can hold. */
-	createPainted(data: PaintData): Painted {
+	/** Turn a generator's output into something a stage can hold. `clear` keeps it out of the fog. */
+	createPainted(data: PaintData, opts: { clear?: boolean } = {}): Painted {
 		const mesh = new THREE.BufferGeometry();
 		mesh.setAttribute('position', new THREE.BufferAttribute(data.mesh.position, 3));
 		mesh.setAttribute('normal', new THREE.BufferAttribute(data.mesh.normal, 3));
 		mesh.setAttribute('light', new THREE.BufferAttribute(data.mesh.light, 3));
 		mesh.setAttribute('dark', new THREE.BufferAttribute(data.mesh.dark, 3));
 		mesh.setAttribute('id', new THREE.BufferAttribute(data.mesh.id, 1));
-		const wash = new THREE.Mesh(mesh, this.washMaterial);
+		const wash = new THREE.Mesh(mesh, opts.clear ? this.washClear : this.washMaterial);
 		wash.frustumCulled = false; // the wind moves things in the shader
 
 		const s = data.strokes;
@@ -200,7 +224,7 @@ export class Painter {
 		instanced('iDark', s.dark, 3);
 		instanced('iStyle', s.style, 2);
 		quads.instanceCount = s.count;
-		const strokes = new THREE.Mesh(quads, this.strokeMaterial);
+		const strokes = new THREE.Mesh(quads, opts.clear ? this.strokeClear : this.strokeMaterial);
 		strokes.frustumCulled = false;
 		strokes.visible = s.count > 0;
 		wash.visible = data.mesh.count > 0;
@@ -208,6 +232,7 @@ export class Painter {
 		return {
 			wash,
 			strokes,
+			parts: [wash, strokes],
 			bounds: data.bounds,
 			setPosition(x, y, z) {
 				wash.position.set(x, y, z);
@@ -310,6 +335,7 @@ export class Painter {
 		c.uOutline.value = look.outline;
 		c.uInnerLines.value = look.innerLines;
 		c.uPencil.value.set(...rgb(look.pencil));
+		c.uVeil.value.set(look.veil, look.veilFrom, look.veilSoftness, time * look.mistDrift);
 
 		const left = Math.round(view.x * dpr);
 		const bottom = this.canvas.height - Math.round(view.y * dpr) - height;
@@ -327,6 +353,8 @@ export class Painter {
 		for (const m of [
 			this.washMaterial,
 			this.strokeMaterial,
+			this.washClear,
+			this.strokeClear,
 			this.paperMaterial,
 			this.blurMaterial,
 			this.compositeMaterial

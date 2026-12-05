@@ -1,14 +1,18 @@
 {
 	"module": "paint",
 	"name": "canopy",
-	"note": "The opening view: tree tips standing out of thick mist.",
+	"note": "The home page: close in among the tree tips, mist thick above and behind.",
 	"values": {
-		"haze": 0.0045,
-		"mist": 0.95,
-		"mistHeight": 38,
-		"mistDepth": 20,
-		"mistScale": 0.022,
-		"mistDrift": 0.8,
-		"sunAngle": 60
+		"haze": 0.0055,
+		"mist": 1,
+		"mistHeight": 58,
+		"mistDepth": 16,
+		"mistScale": 0.03,
+		"mistDrift": 0.9,
+		"sunAngle": 60,
+		"wind": 0.12,
+		"veil": 0.9,
+		"veilFrom": 0.55,
+		"veilSoftness": 0.28
 	}
 }

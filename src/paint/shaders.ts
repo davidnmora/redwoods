@@ -62,12 +62,15 @@ vec3 sway(vec3 p) {
 
 // 0 clear .. 1 lost in the white. Distance haze, plus a band of mist that drifts through.
 float fogAt(vec3 world) {
+#ifdef CLEAR
+	return 0.0; // the hero of the picture is never lost in the mist
+#endif
 	float haze = 1.0 - exp(-distance(world, cameraPosition) * uFog.x);
 	float band = (world.y - uFog.z) / uFog.w;
 	band = exp(-band * band);
 	vec2 q = vec2(world.x + world.z * 0.6, world.y * 1.8 - world.z * 0.4) * uMist.x;
 	float billow = fbm(q + vec2(uTime * uMist.y * 0.05, -uTime * uMist.y * 0.012));
-	float mist = uFog.y * band * smoothstep(0.3, 0.72, billow);
+	float mist = uFog.y * band * smoothstep(0.18, 0.6, billow);
 	return clamp(1.0 - (1.0 - haze) * (1.0 - mist), 0.0, 1.0);
 }
 `;
@@ -102,7 +105,7 @@ void main() {
 
 // --- wash: the meshes, into two targets at once ------------------------------------
 // target 0 (pigment): rgb = colour, a = 1 where anything is painted
-// target 1 (aux): r = thing id, g = fog, b = tone, a = 1
+// target 1 (aux): r = thing id, g = fog, b = 1 for things the mist must never hide, a = 1
 export const washVS = /* glsl */ `${HEADER}${NOISE}${WORLD}
 in vec3 position;
 in vec3 normal;
@@ -130,7 +133,11 @@ layout(location = 0) out vec4 outPigment;
 layout(location = 1) out vec4 outAux;
 void main() {
 	outPigment = vec4(vColor, 1.0);
-	outAux = vec4(vIdTone.x, fogAt(vWorld), vIdTone.y, 1.0);
+#ifdef CLEAR
+	outAux = vec4(vIdTone.x, 0.0, 1.0, 1.0);
+#else
+	outAux = vec4(vIdTone.x, fogAt(vWorld), 0.0, 1.0);
+#endif
 }
 `;
 
@@ -252,7 +259,7 @@ in vec2 vUV;
 uniform sampler2D uPaperTex;
 uniform sampler2D uPigment;       // rgb colour (premultiplied by a), a mask
 uniform sampler2D uPigmentBlur;
-uniform sampler2D uAux;           // r id, g fog, b tone, a mask
+uniform sampler2D uAux;           // r id, g fog, b clear-of-mist, a mask
 uniform sampler2D uStrokes;
 uniform sampler2D uStrokesBlur;
 uniform vec2 uResolution;         // device pixels of this view
@@ -269,6 +276,7 @@ uniform float uWobble;
 uniform float uOutline;
 uniform float uInnerLines;
 uniform vec3 uPencil;
+uniform vec4 uVeil;               // amount, screen height it starts at, softness, time
 out vec4 outColor;
 
 void main() {
@@ -317,6 +325,15 @@ void main() {
 	density *= 0.86 + 0.24 * grain + 0.1 * mottle;
 	// Fog is bare paper: the further into it a thing stands, the less pigment it gets.
 	density *= 1.0 - aux.g * aux.a;
+	// The veil: mist between us and the picture, thickest towards the top of the sheet, in slow
+	// billows that drift across.
+	vec2 vp = vec2(vUV.x * uResolution.x / uResolution.y, vUV.y);
+	float billow = fbm(vp * 2.2 + vec2(uVeil.w * 0.035, -uVeil.w * 0.008));
+	float wisps = fbm(vp * vec2(5.0, 9.0) + vec2(-uVeil.w * 0.06, 3.0));
+	float rise = smoothstep(uVeil.y - uVeil.z, uVeil.y + uVeil.z, vUV.y + (billow - 0.5) * 0.5);
+	float veil = clamp(uVeil.x * (rise * (0.75 + 0.5 * billow) + 0.35 * smoothstep(0.45, 0.8, wisps) * billow), 0.0, 1.0);
+	veil *= 1.0 - aux.b * aux.a;
+	density *= 1.0 - veil;
 	color *= mix(vec3(1.0), pigment, clamp(density, 0.0, 1.0) * uWash);
 
 	// The pencil. Drawn slightly off-register from the paint, pressing harder in places.
@@ -343,7 +360,7 @@ void main() {
 	float inner = smoothstep(0.03, 0.09, change) * inside * uInnerLines;
 	float pressure = 0.15 + 1.1 * fbm(css * 0.017 + 50.0);
 	line = max(line, inner * (0.5 + 0.5 * fbm(css * 0.05 + 70.0)));
-	line *= clamp(pressure, 0.0, 1.0) * (0.45 + 0.75 * grain) * (1.0 - 0.85 * here.g * here.a);
+	line *= clamp(pressure, 0.0, 1.0) * (0.45 + 0.75 * grain) * (1.0 - 0.85 * here.g * here.a) * (1.0 - veil);
 	color = mix(color, uPencil, clamp(line, 0.0, 1.0) * uOutline * 0.85 * (1.0 - 0.3 * mask));
 
 	outColor = vec4(color, 1.0);

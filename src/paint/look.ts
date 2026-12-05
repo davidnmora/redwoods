@@ -32,7 +32,10 @@ export const paintParams = defineParams('paint', 'Paint', {
 		mistHeight: num(46, 0, 100, { hint: 'Height of the middle of the band' }),
 		mistDepth: num(12, 1, 50, { hint: 'Thickness of the band' }),
 		mistScale: num(0.035, 0.005, 0.2, { step: 0.001, hint: 'Smaller = larger billows' }),
-		mistDrift: num(0.5, 0, 3)
+		mistDrift: num(0.5, 0, 3),
+		veil: num(0, 0, 1, { hint: 'Mist in front of everything, thickest at the top of the view' }),
+		veilFrom: num(0.6, 0, 1.2, { hint: 'How far up the view the veil begins' }),
+		veilSoftness: num(0.3, 0.02, 0.8)
 	}),
 	...folder('Air', {
 		wind: num(0.4, 0, 2),

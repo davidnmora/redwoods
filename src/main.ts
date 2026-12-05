@@ -1,92 +1,287 @@
-// The home page. For now: the opening view only. One redwood per body of work, seen from just
-// above the canopy with mist moving through the tips, and the welcome fading in. The squirrel,
-// the hanging things and the way down into the forest come next (see PLAN.md).
+// The home page: a grove of redwoods, one per body of work, and you as a squirrel in it.
+//
+// It opens at the very top of a tree, close in, with mist thick across the upper part of the
+// view and the welcome fading in over it. Arrow keys scurry and climb, space jumps; dragging
+// moves the view and the squirrel makes its own way after it; a tap sends it to that spot.
+//
+// Still to come (see PLAN.md): things hanging in the branches, and real pathfinding.
 
 import * as THREE from 'three';
 import { forest } from './content/forest';
+import { createSquirrel, squirrelParams } from './fauna/squirrel';
 import { createRedwood, redwoodParams } from './flora/redwood';
 import { paintParams } from './paint/look';
 import { Painter, Stage } from './paint/painter';
 import { getPreset } from './params/presets';
 import { resolve } from './params/schema';
 import { createRandom } from './util/random';
+import { arrived, autopilot, type Goal } from './world/autopilot';
+import { buildClimbable, type PlacedTree } from './world/climb';
+import { createSquirrelState, motionParams, step, type Input } from './world/motion';
+import { createPose, poseSquirrel } from './world/pose';
 
 const host = document.getElementById('stage') as HTMLElement;
 const painter = new Painter();
-painter.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+painter.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
 host.appendChild(painter.canvas);
 
 const look = resolve(paintParams, { ...getPreset('paint', 'canopy')?.values });
+const motion = resolve(motionParams, { ...getPreset('squirrel-motion', 'default')?.values });
 const stage = new Stage();
 const random = createRandom(11);
 
-// Groves side by side, each a loose family circle of its trees.
-const spacing = 34;
+// --- the grove: every tree of every grove in one shallow band, families standing close --------
+const placed: PlacedTree[] = [];
+let cursor = 0;
 let tallest = 0;
 forest.groves.forEach((grove, g) => {
-	const centreX = (g - (forest.groves.length - 1) / 2) * spacing;
-	const centreZ = -70 - random.range(0, 50);
 	grove.trees.forEach((_, t) => {
-		const angle = (t / grove.trees.length) * Math.PI * 2 + g;
-		const ring = grove.trees.length > 1 ? 9 + random.range(0, 4) : 0;
-		const height = random.range(54, 70);
-		const values = resolve(redwoodParams, {
-			seed: 1 + g * 17 + t * 5,
-			height,
-			crownStart: 0.45,
-			fibres: 500,
-			needles: 1300
-		});
-		const tree = painter.createPainted(createRedwood(values));
-		tree.setPosition(centreX + Math.cos(angle) * ring, 0, centreZ + Math.sin(angle) * ring * 0.8);
-		tree.setRotationY(random() * Math.PI * 2);
+		const height = random.range(52, 68);
+		const data = createRedwood(
+			resolve(redwoodParams, { seed: 1 + g * 17 + t * 5, height, crownStart: 0.42, fibres: 700, needles: 1400 })
+		);
+		const tree = painter.createPainted(data);
+		const x = cursor;
+		const z = random.range(-5, 5);
+		const rotation = random() * Math.PI * 2;
+		tree.setPosition(x, 0, z);
+		tree.setRotationY(rotation);
 		stage.add(tree);
+		placed.push({ skeleton: data.skeleton, x, z, rotation });
 		tallest = Math.max(tallest, height);
+		cursor += random.range(10, 13);
 	});
+	cursor += 9; // a gap between families
 });
+const middle = (placed[0].x + placed[placed.length - 1].x) / 2;
+// More forest behind, out of reach, fading into the haze.
+for (let i = 0; i < 14; i++) {
+	const data = createRedwood(
+		resolve(redwoodParams, { seed: 300 + i, height: random.range(50, 78), fibres: 160, needles: 500, stubs: 2 })
+	);
+	const tree = painter.createPainted(data);
+	tree.setPosition(placed[0].x - 40 + (i / 13) * (cursor + 70) + random.range(-6, 6), 0, random.range(-110, -26));
+	tree.setRotationY(random() * 6.28);
+	stage.add(tree);
+}
+const world = buildClimbable(placed);
 
-const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
-const eye = new THREE.Vector3(0, tallest * 0.86, 62);
-const aim = new THREE.Vector3(0, tallest * 0.74, -80);
+// --- the squirrel --------------------------------------------------------------------------
+const model = createSquirrel(resolve(squirrelParams, { ...getPreset('squirrel', 'default')?.values, size: 1.9 }));
+const body = painter.createPainted(model.body, { clear: true });
+const tail = painter.createPainted(model.tail, { clear: true });
+stage.add(body);
+stage.add(tail);
 
-// "Gently 3D": the pointer (or a drag) eases the view a few degrees, never more.
-const want = { x: 0, y: 0 };
-const now = { x: 0, y: 0 };
-addEventListener('pointermove', (e) => {
-	want.x = (e.clientX / innerWidth) * 2 - 1;
-	want.y = (e.clientY / innerHeight) * 2 - 1;
+// It starts at the top of the tree nearest the middle.
+let home = 0;
+placed.forEach((tree, i) => {
+	if (Math.abs(tree.x - middle) < Math.abs(placed[home].x - middle)) home = i;
 });
+// ...out on the highest limb that is long enough to sit on, looking out over the grove.
+const start = world.trunks[home];
+let seat = -1;
+world.perches.forEach((perch, i) => {
+	if (perch.tree !== home || perch.rootY > start.height * 0.9 || perch.maxX - perch.minX < 3) return;
+	if (seat < 0 || perch.rootY > world.perches[seat].rootY) seat = i;
+});
+const startY = start.height * 0.9;
+const squirrel =
+	seat >= 0
+		? createSquirrelState(
+				{ kind: 'perch', perch: seat },
+				world.perches[seat].rootX + (world.perches[seat].tipX - world.perches[seat].rootX) * 0.55,
+				world.perches[seat].rootY,
+				start.zAt(startY)
+			)
+		: createSquirrelState({ kind: 'trunk', tree: home, side: 1 }, start.xAt(startY), startY, start.zAt(startY));
+if (seat >= 0) squirrel.facing = world.perches[seat].dir;
+const pose = createPose();
 
+// --- input: keys, or a goal from a drag or a tap -----------------------------------------------
+const keys = new Set<string>();
+const KEYS: Record<string, string> = {
+	ArrowLeft: 'left',
+	ArrowRight: 'right',
+	ArrowUp: 'up',
+	ArrowDown: 'down',
+	a: 'left',
+	d: 'right',
+	w: 'up',
+	s: 'down',
+	' ': 'jump'
+};
+let goal: Goal | null = null;
+let goalBest = Infinity;
+let goalStalled = 0;
+let touched = false;
+const wake = () => {
+	if (touched) return;
+	touched = true;
+	document.body.classList.add('awake');
+};
+addEventListener('keydown', (e) => {
+	const key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+	if (!key || e.metaKey || e.ctrlKey || e.altKey) return;
+	e.preventDefault();
+	keys.add(key);
+	goal = null;
+	following = true;
+	wake();
+});
+addEventListener('keyup', (e) => {
+	const key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+	if (key) keys.delete(key);
+});
+addEventListener('blur', () => keys.clear());
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 900);
+const focus = new THREE.Vector2(squirrel.x, squirrel.y + 3);
+let following = true; // the view follows the squirrel, unless it has been dragged away
+let viewHeight = 18;
+const unitsPerPixel = () => viewHeight / innerHeight;
+
+let drag: { id: number; x: number; y: number; moved: number } | null = null;
+painter.canvas.addEventListener('pointerdown', (e) => {
+	drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+	painter.canvas.setPointerCapture(e.pointerId);
+});
+painter.canvas.addEventListener('pointermove', (e) => {
+	if (!drag || drag.id !== e.pointerId) return;
+	const dx = e.clientX - drag.x;
+	const dy = e.clientY - drag.y;
+	drag.x = e.clientX;
+	drag.y = e.clientY;
+	drag.moved += Math.abs(dx) + Math.abs(dy);
+	if (drag.moved < 6) return;
+	wake();
+	following = false;
+	focus.x -= dx * unitsPerPixel();
+	focus.y += dy * unitsPerPixel();
+	focus.x = Math.min(placed[placed.length - 1].x + 20, Math.max(placed[0].x - 20, focus.x));
+	focus.y = Math.min(tallest + 6, Math.max(3, focus.y));
+	setGoal(focus.x, focus.y);
+});
+const release = (e: PointerEvent) => {
+	if (!drag || drag.id !== e.pointerId) return;
+	if (drag.moved < 6) {
+		// a tap: go there
+		wake();
+		const u = unitsPerPixel();
+		setGoal(focus.x + (e.clientX - innerWidth / 2) * u, focus.y - (e.clientY - innerHeight / 2) * u);
+		following = true;
+	}
+	drag = null;
+};
+painter.canvas.addEventListener('pointerup', release);
+painter.canvas.addEventListener('pointercancel', release);
+function setGoal(x: number, y: number) {
+	goal = { x, y: Math.max(0, y) };
+	goalBest = Infinity;
+	goalStalled = 0;
+}
+
+// --- the frame -------------------------------------------------------------------------------
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STEP = 1 / 120;
 let time = 0;
 let last = performance.now();
+let owed = 0;
 let frames = 0;
+let yaw = 0;
+
 function frame(t: number) {
 	requestAnimationFrame(frame);
 	const dt = Math.min(0.1, (t - last) / 1000);
 	last = t;
 	if (!reduced) time += dt;
-	now.x += (want.x - now.x) * Math.min(1, dt * 2.5);
-	now.y += (want.y - now.y) * Math.min(1, dt * 2.5);
-	// Narrow screens stand a little further back, but not so far that the grove is lost in haze:
-	// on a phone you see part of it, and will drag to see the rest.
-	const back = Math.min(1.35, Math.max(1, 1.25 / (innerWidth / innerHeight)));
-	camera.position.set(eye.x + now.x * 9, eye.y - now.y * 3, aim.z + (eye.z - aim.z) * back);
-	camera.lookAt(aim.x + now.x * 2, aim.y, aim.z);
+
+	owed += dt;
+	while (owed >= STEP) {
+		owed -= STEP;
+		let input: Input;
+		if (goal) {
+			input = autopilot(squirrel, goal, world);
+			const distance = Math.hypot(goal.x - squirrel.x, goal.y - squirrel.y);
+			if (distance < goalBest - 0.5) {
+				goalBest = distance;
+				goalStalled = 0;
+			} else goalStalled += STEP;
+			if ((arrived(squirrel, goal) && squirrel.hold.kind !== 'air') || goalStalled > 3) {
+				goal = null;
+				if (!drag) following = true;
+			}
+		} else {
+			input = {
+				x: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0),
+				y: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0),
+				jump: keys.has('jump')
+			};
+		}
+		step(squirrel, input, world, motion, STEP);
+		let slope = 0;
+		if (squirrel.hold.kind === 'perch') {
+			const perch = world.perches[squirrel.hold.perch];
+			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
+		}
+		poseSquirrel(pose, squirrel, motion, body, tail, model.rump, slope, STEP);
+	}
+
+	// The view: close on the squirrel, a little ahead of where it is going, easing out when it
+	// travels fast. Before the first touch it sits higher, leaving the mist room for the words.
+	const speed = Math.hypot(squirrel.vx, squirrel.vy);
+	const aspect = innerWidth / innerHeight;
+	const wanted = Math.max(18 + Math.min(8, speed * 0.4), 13 / aspect);
+	viewHeight += (wanted - viewHeight) * Math.min(1, dt * 1.6);
+	if (following && !drag) {
+		const lift = touched ? 1.5 : viewHeight * 0.16;
+		focus.x += (squirrel.x + squirrel.vx * 0.28 - focus.x) * Math.min(1, dt * 4.5);
+		focus.y += (squirrel.y + lift + squirrel.vy * 0.1 - focus.y) * Math.min(1, dt * 4.5);
+	}
+	const distance = viewHeight / 2 / Math.tan((camera.fov * Math.PI) / 360);
+	// "Gently 3D": the view swings a few degrees with the travel, never more.
+	yaw += (Math.max(-1, Math.min(1, squirrel.vx / motion.run)) * 0.09 - yaw) * Math.min(1, dt * 1.5);
+	camera.position.set(focus.x + Math.sin(yaw) * distance, focus.y + 1.5, Math.cos(yaw) * distance);
+	camera.lookAt(focus.x, focus.y, 0);
+
+	// Mist: thick while up in the tips, thinning as the squirrel comes down out of it.
+	const high = Math.min(1, Math.max(0, (focus.y - (tallest - 34)) / 22));
+	look.veil = 0.28 + 0.67 * high;
+	look.veilFrom = 0.78 - 0.26 * high;
+
 	painter.fit(look);
 	painter.render(stage, camera, look, time);
 	if (++frames === 2) window.__ready = true;
 }
 requestAnimationFrame(frame);
 
-// The welcome, a line at a time.
+// --- the welcome, a line at a time, then how to move -------------------------------------------
 const welcome = document.getElementById('welcome');
 if (welcome) {
 	const lines = forest.intro.welcome.split(/(?<=\.\.\.)\s+/);
+	const coarse = matchMedia('(pointer: coarse)').matches;
+	lines.push(coarse ? 'drag to wander · tap to go' : 'arrow keys to scurry · space to jump · or drag');
 	lines.forEach((line, i) => {
 		const p = document.createElement('p');
 		p.textContent = line;
+		if (i === lines.length - 1) p.className = 'hint';
 		p.style.animationDelay = `${1.2 + i * 2.6}s`;
 		welcome.appendChild(p);
+	});
+}
+
+// for poking at from the console and from tests
+Object.assign(window, { __squirrel: squirrel });
+
+// `/?tune` puts the sliders over the real thing: movement and look change as you play.
+if (new URLSearchParams(location.search).has('tune')) {
+	void import('./params/panel').then(({ createPane, createPanel }) => {
+		const box = document.createElement('div');
+		box.style.cssText = 'position:fixed;top:8px;right:8px;width:300px;max-height:calc(100vh - 16px);overflow:auto;z-index:5';
+		document.body.appendChild(box);
+		const pane = createPane(box);
+		createPanel(box, motionParams, motion, { pane, onChange: () => {}, expanded: true });
+		createPanel(box, paintParams, look, { pane, onChange: () => {}, expanded: false });
+		wake();
 	});
 }

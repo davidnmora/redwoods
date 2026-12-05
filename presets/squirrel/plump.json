@@ -1,0 +1,12 @@
+{
+	"module": "squirrel",
+	"name": "plump",
+	"note": "A well-fed autumn squirrel: round body, a very full tail.",
+	"values": {
+		"seed": 12,
+		"plumpness": 1.3,
+		"headSize": 0.95,
+		"tailBushiness": 1.35,
+		"tailLength": 1.1
+	}
+}

@@ -22,6 +22,14 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
 - **A playground.** Sliders for everything, and lab pages to compare versions side by side.
 - **Desktop and mobile both matter.**
 
+## What David loves about the real ones (design targets)
+
+- **Jumps:** so nimble, so quick, so effortless. A beautiful arc to every jump. They stiffen
+  their body as they go. And the way they use their tail.
+- **Redwoods:** huge, wise; trunks with a textured mix of blacks, browns and reds. (Reference photo
+  to come.)
+- **Fog:** much more occluding than a first guess, thickest towards the tops and behind the text.
+
 ## Decisions
 
 | Topic | Decision |
@@ -69,17 +77,26 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 ### 2. Studies (in the labs)
 - [ ] Redwood: trunk silhouette, bark (fibre, furrows, fire scars), crown, foliage sprays, family circles
 - [ ] Fog and mist: canopy-top mist, depth haze
-- [ ] Squirrel body: procedural rig (spine, tail spring chain, legs), turntable lab
-- [ ] Squirrel movement: scurry, climb, jump (crouch, launch, tuck, reach, land), a test course with
-      trajectory traces and A/B presets. Start with a capsule; looks come after feel.
+- [~] Squirrel body: first model (western gray: silver back, white belly, big frosted tail) as two
+      rigid parts, body and tail, in `/lab/squirrel/`. Next: legs that move, a tail that bends
+      along its length (spring chain) instead of swinging as one piece.
+- [~] Squirrel movement: first playable pass on the home page (`src/world/motion.ts`): scurry along
+      limbs, climb trunks, whisk round a trunk, crouch-and-spring jump with variable height, catch
+      limbs and trunks. Pose (`src/world/pose.ts`): bounding gait, body held stiff along the arc
+      in the air, tail streaming in line and whipping up on landing. Tune live at `/?tune`.
+      Next: a jump lab with a fixed test course, trajectory traces and A/B presets; reach for a
+      limb with the front paws; a wobble at the tip of a thin limb; landing scrabble.
 - [ ] Hanging things: how a GIF, an image or a note hangs and reads in paint
 
 ### 3. World
 - [ ] Forest layout from content relatedness, with hand overrides
-- [ ] Climbable graph and pathfinding
-- [ ] Camera rig (follow, slight yaw, zoom out while travelling)
-- [ ] Drag and keyboard drivers; touch
-- [ ] Intro: above the canopy, mist, the welcome text
+- [~] Climbable world from the trees' skeletons (`src/world/climb.ts`). Pathfinding is still a
+      greedy autopilot (`src/world/autopilot.ts`) that can get stuck; a real graph search is next.
+- [~] Camera rig: follows close, looks ahead, eases out with speed, swings a few degrees with travel
+- [~] Drivers: arrow keys / WASD + space; drag the view and the squirrel follows; tap to send it.
+      Touch is untested on a real phone.
+- [~] Intro: close in at the tree tips, thick mist veil behind the welcome text, which fades on
+      first input
 
 ### 4. Content
 - [ ] Arriving at an item: framing, text around it, quietening the rest
@@ -98,7 +115,9 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 - No cast shadows yet (the study had one for its single tree).
 - Stroke counts are fixed per tree: no level of detail for distant trees or for phones yet.
 - YouTube items have no blurbs (the channel pages carry no descriptions).
-- `public/media/system-communicators/` holds a 9 MB PNG that should be resized before launch.
+- Media is resized to 1600 px wide (8 MB in all); converting to WebP would cut it much further.
+- The mist cannot hide the squirrel (by design), but foliage in front of it still can.
+- Trees sway a little in the wind and the squirrel does not sway with them.
 - The lab's bottom sheet covers part of the grid on a phone while it is open.
 
 ## Open questions
@@ -110,3 +129,4 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 ## Log
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
+- 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
