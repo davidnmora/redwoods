@@ -34,6 +34,8 @@ const stage = new Stage();
 const random = createRandom(11);
 
 // --- the grove: every tree of every grove in one shallow band, families standing close --------
+// A plain address gets the opening; an `#item` address goes straight to that item.
+const landing = location.hash.length <= 1;
 const placed: PlacedTree[] = [];
 const trunkOfTree = new Map<string, number>();
 const wayGroves: WayGrove[] = [];
@@ -112,15 +114,26 @@ world.perches.forEach((perch, i) => {
 	if (seat < 0 || perch.rootY > world.perches[seat].rootY) seat = i;
 });
 const startY = start.height * 0.9;
-const squirrel =
+const seatSpot =
 	seat >= 0
+		? {
+				x: world.perches[seat].rootX + (world.perches[seat].tipX - world.perches[seat].rootX) * 0.55,
+				y: world.perches[seat].rootY
+			}
+		: { x: start.xAt(startY), y: startY };
+// On a plain landing the squirrel is not there yet: it waits down the trunk, out of sight, and
+// runs up into view when the words call for it.
+const squirrel =
+	landing && seat >= 0
 		? createSquirrelState(
-				{ kind: 'perch', perch: seat },
-				world.perches[seat].rootX + (world.perches[seat].tipX - world.perches[seat].rootX) * 0.55,
-				world.perches[seat].rootY,
-				start.zAt(startY)
+				{ kind: 'trunk', tree: home, side: world.perches[seat].dir },
+				start.xAt(seatSpot.y - 26),
+				seatSpot.y - 26,
+				start.zAt(seatSpot.y - 26)
 			)
-		: createSquirrelState({ kind: 'trunk', tree: home, side: 1 }, start.xAt(startY), startY, start.zAt(startY));
+		: seat >= 0
+			? createSquirrelState({ kind: 'perch', perch: seat }, seatSpot.x, seatSpot.y, start.zAt(startY))
+			: createSquirrelState({ kind: 'trunk', tree: home, side: 1 }, seatSpot.x, seatSpot.y, start.zAt(startY));
 if (seat >= 0) squirrel.facing = world.perches[seat].dir;
 const pose = createPose();
 
@@ -138,12 +151,15 @@ const KEYS: Record<string, string> = {
 	' ': 'jump'
 };
 let goal: Goal | null = null;
+/** Inputs played by the page itself (the opening), until the visitor takes over. */
+let scripted: (() => Input) | null = null;
 let goalBest = Infinity;
 let goalStalled = 0;
 let touched = false;
 const wake = () => {
 	if (touched) return;
 	touched = true;
+	scripted = null;
 	document.body.classList.add('awake');
 };
 addEventListener('keydown', (e) => {
@@ -166,7 +182,8 @@ addEventListener('keydown', (e) => {
 });
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 900);
-const focus = new THREE.Vector2(squirrel.x, squirrel.y + 3);
+// On a plain landing the view begins well above: the tips of the trees only reach the middle.
+const focus = landing ? new THREE.Vector2(seatSpot.x, start.height + 1) : new THREE.Vector2(squirrel.x, squirrel.y + 3);
 let following = true; // the view follows the squirrel, unless it has been dragged away
 let viewHeight = 18;
 const unitsPerPixel = () => viewHeight / innerHeight;
@@ -284,7 +301,7 @@ const friends = createFriends({
 	hangings,
 	camera,
 	motion,
-	start: { x: squirrel.x, y: squirrel.y }
+	start: seatSpot
 });
 
 // --- finding your way: where you are, the neighbouring groves, the zoomed-out names -----------
@@ -324,7 +341,9 @@ function frame(t: number) {
 	while (owed >= STEP) {
 		owed -= STEP;
 		let input: Input;
-		if (goal) {
+		if (scripted) {
+			input = scripted();
+		} else if (goal) {
 			input = autopilot(squirrel, goal, world);
 			const distance = Math.hypot(goal.x - squirrel.x, goal.y - squirrel.y);
 			if (distance < goalBest - 0.5) {
@@ -349,7 +368,7 @@ function frame(t: number) {
 			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
 		}
 		poseSquirrel(pose, squirrel, motion, body, tail, model.rump, slope, STEP);
-		friends.step(squirrel, focusId, STEP);
+		friends.step(squirrel, focusId, STEP, touched || !landing);
 	}
 
 	// The view: close on the squirrel, a little ahead of where it is going, easing out when it
@@ -365,6 +384,13 @@ function frame(t: number) {
 	if (overviewOn) {
 		focus.x += ((forestLeft + forestRight) / 2 - focus.x) * Math.min(1, dt * 3);
 		focus.y += (whole / 2 - 4 - focus.y) * Math.min(1, dt * 3); // the ground near the bottom edge, names above
+	} else if (opening && !touched) {
+		// The opening: a slow drift down from above the tips to where the squirrel will sit.
+		const rest = seatSpot.y + viewHeight * 0.16;
+		const k = Math.min(1, opening.t / 13);
+		const eased = k * k * (3 - 2 * k);
+		focus.x += (seatSpot.x - focus.x) * Math.min(1, dt * 2);
+		focus.y = start.height + 1 + (rest - (start.height + 1)) * eased;
 	} else if (following && !drag) {
 		const lift = touched ? 1.5 : viewHeight * 0.16;
 		// At a hanging thing, the view settles between it and the squirrel.
@@ -402,6 +428,7 @@ function frame(t: number) {
 	focusId = hung.focus?.id ?? null;
 	friends.draw(innerWidth, innerHeight);
 	placeGuide();
+	playOpening(dt);
 	wayfinding.update({
 		squirrelX: squirrel.x,
 		squirrelY: squirrel.y,
@@ -421,27 +448,62 @@ function frame(t: number) {
 }
 requestAnimationFrame(frame);
 
-// --- first landing: the welcome, a sentence at a time, and how to move ----------------------------
-// Only when the page is opened plain. With an `#item` address the squirrel is already on its way.
-const landing = location.hash.length <= 1;
+// --- first landing: the words a beat at a time, then the squirrel, then how to move -----------------
+const BEATS = [0.8, 2.8, 4.8, 7.0]; // seconds; later beats wait for the squirrel to settle
+const RUN_IN = 8.2;
 const welcome = document.getElementById('welcome');
-if (welcome && landing) {
-	forest.intro.welcome.split('\n').forEach((line, i) => {
-		const p = document.createElement('p');
-		p.textContent = line;
-		p.style.animationDelay = `${1 + i * 2.8}s`;
-		welcome.appendChild(p);
-	});
-}
-// Beside the squirrel until the first touch: a ring to say "this is you", and the keys.
 const guide = document.getElementById('guide');
+const beats: HTMLElement[] = [];
+const opening = landing ? { t: 0, shown: 0, running: false, settled: false } : null;
+if (welcome && landing) {
+	for (const line of forest.intro.welcome.split('\n')) {
+		const p = document.createElement('p');
+		line.split(' | ').forEach((beat, i) => {
+			const span = document.createElement('span');
+			span.className = 'beat';
+			span.textContent = (i > 0 ? ' ' : '') + beat;
+			p.appendChild(span);
+			beats.push(span);
+		});
+		welcome.appendChild(p);
+	}
+}
+// Beside the squirrel once it has settled, until the first touch: the keys, and "drag".
+const HAND =
+	'<svg class="hand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
 if (guide && landing) {
 	const coarse = matchMedia('(pointer: coarse)').matches;
 	guide.innerHTML = coarse
-		? '<span class="ring"></span><span class="how"><span class="say">drag, or tap where to go</span></span>'
-		: `<span class="ring"></span><span class="how"><span class="keys" role="img" aria-label="arrow keys"><kbd class="up">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="say">or drag</span></span>`;
-	guide.classList.add('live');
+		? `<span class="how"><span class="say">${HAND} drag, or tap where to go</span></span>`
+		: `<span class="how"><span class="keys" role="img" aria-label="arrow keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="say">or ${HAND} drag</span></span>`;
 } else guide?.remove();
+/** Steps the opening along. Stops mattering at the first touch. */
+function playOpening(dt: number) {
+	if (!opening || touched) return;
+	opening.t += dt;
+	const due = opening.settled ? beats.length : BEATS.filter((at) => opening.t >= at).length;
+	while (opening.shown < Math.min(due, beats.length)) beats[opening.shown++].classList.add('in');
+	if (!opening.running && opening.t >= RUN_IN) {
+		// Up the trunk, out along the limb, and stop: played as key presses, like everything else.
+		opening.running = true;
+		const perch = world.perches[seat];
+		scripted = () => {
+			if (squirrel.hold.kind === 'trunk') {
+				const dy = perch.rootY - squirrel.y;
+				return Math.abs(dy) > 0.4 ? { x: 0, y: Math.sign(dy), jump: false } : { x: perch.dir, y: 0, jump: false };
+			}
+			if (squirrel.hold.kind === 'perch' && perch.dir * (seatSpot.x - squirrel.x) > 0.3) {
+				return { x: perch.dir, y: 0, jump: false };
+			}
+			scripted = null;
+			return { x: 0, y: 0, jump: false };
+		};
+	}
+	if (opening.running && !opening.settled && !scripted && Math.abs(squirrel.vx) < 0.1) {
+		opening.settled = true;
+		guide?.classList.add('live');
+	}
+}
 const guidePoint = new THREE.Vector3();
 function placeGuide() {
 	if (!guide || !landing || (touched && guide.dataset.gone)) return;
@@ -453,7 +515,7 @@ function placeGuide() {
 	const x = (guidePoint.x * 0.5 + 0.5) * innerWidth;
 	const y = (-guidePoint.y * 0.5 + 0.5) * innerHeight;
 	guide.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-	// the ring is sized to the squirrel, whatever the zoom
+	// (the squirrel's size on screen, to stand clear of it whatever the zoom)
 	guide.style.setProperty('--r', `${((3.4 / viewHeight) * innerHeight).toFixed(1)}px`);
 }
 

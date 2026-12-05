@@ -154,8 +154,11 @@ export function createFriends(ctx: FriendsContext) {
 		friends.push(friend);
 	});
 
-	/** One fixed step of everyone. `focusId` is the piece you are looking at, if any. */
-	function step_(you: SquirrelState, focusId: string | null, dt: number) {
+	/**
+	 * One fixed step of everyone. `focusId` is the piece you are looking at, if any. With
+	 * `noticing` off nobody starts to follow you (the opening, when the squirrel is not yet yours).
+	 */
+	function step_(you: SquirrelState, focusId: string | null, dt: number, noticing = true) {
 		const yourTree = nearestTrunk(world, you.x);
 		for (const f of friends) {
 			const s = f.state;
@@ -174,7 +177,7 @@ export function createFriends(ctx: FriendsContext) {
 					break;
 				}
 			}
-			if (f.mode === 'waiting' && gap < NOTICE && you.hold.kind !== 'air') f.mode = 'following';
+			if (noticing && f.mode === 'waiting' && gap < NOTICE && you.hold.kind !== 'air') f.mode = 'following';
 			if (f.mode === 'following') {
 				// only through this tree: if you leave it, they go back to their piece
 				f.apart = nearestTrunk(world, s.x) === yourTree || gap < 9 ? 0 : f.apart + dt;
@@ -234,5 +237,5 @@ export function createFriends(ctx: FriendsContext) {
 		}
 	}
 
-	return { step: step_, draw, count: friends.length, states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state })) };
+	return { step: step_, draw, count: friends.length, states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state, pose: f.pose })) };
 }

@@ -125,8 +125,12 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       view of the whole forest (scroll, pinch, the button; Escape or a tap comes back) with a
       label over every grove and tree, each a button that sends the squirrel there.
       Next: long tree titles are cut short in the crowded grove; pinch untested on real devices.
-- [x] First landing: three sentences fading in (plain URL only), a ring round the squirrel and
-      the keys beside it until the first input. Item addresses are short slugs (`#ugly-notes`).
+- [x] First landing (plain URL only): the view starts above the trees, tips at mid-screen, and
+      drifts down; the words come in beat by beat ("we apologize:" / "the entity believing
+      itself to be david" / "can no longer be found." / "here's a squirrel instead."); the
+      squirrel runs up the trunk into view and settles; then the keys and "drag" fade in beside
+      it. Any input ends it. Item addresses are short slugs (`#ugly-notes`).
+- [x] Idle squirrels flick their tails at random (how you tell which things are alive).
 - [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 

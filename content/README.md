@@ -5,7 +5,7 @@
 
 ## Structure
 
-- `intro`: `welcome` (the opening text: one sentence per line, `\n` between them, each fades in by itself; shown only when the page is opened without a `#item` address), `about` (plain text) and `links`. Each link `label` is an exact substring of
+- `intro`: `welcome` (the opening text, shown only when the page is opened without a `#item` address: `\n` starts a new line, ` | ` splits a line into beats, and each beat fades in by itself; the squirrel runs in after the fourth beat and anything after that appears once it has settled), `about` (plain text) and `links`. Each link `label` is an exact substring of
   `about`, so the page can turn that phrase into a link.
 - `groves`: family circles. Each has `trees`; each tree has `items`.
 - A grove's `near` maps other grove ids to 0..1 (1 = neighbours). List each pair once; it is symmetric.

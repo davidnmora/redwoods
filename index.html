@@ -27,8 +27,10 @@
 				color: #4a4d53;
 				text-shadow: 0 0 6px #f3f0ea, 0 0 14px #f3f0ea, 0 0 22px #f3f0ea;
 			}
-			#welcome p { margin: 0 auto 0.3em; max-width: 34em; opacity: 0; animation: arrive 3.2s ease forwards; }
-			/* first landing: a ring round the squirrel, and how to move, beside it */
+			#welcome p { margin: 0 auto 0.3em; max-width: 34em; }
+			#welcome .beat { opacity: 0; transition: opacity 2s ease; }
+			#welcome .beat.in { opacity: 1; }
+			/* first landing: how to move, beside the squirrel */
 			#guide {
 				position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0;
 				font: italic 15px/1.2 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; color: #4a4d53;
@@ -37,23 +39,13 @@
 			#guide.live { opacity: 1; animation: appear 2.4s ease both; }
 			@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 			body.awake #guide { opacity: 0; animation: none; }
-			#guide .ring {
-				position: absolute; left: 0; top: 0; width: var(--r, 60px); height: var(--r, 60px);
-				margin: calc(var(--r, 60px) / -2) 0 0 calc(var(--r, 60px) / -2);
-				border: 2px solid #3f4248; border-radius: 50%;
-				box-shadow: 0 0 0 5px rgba(243, 240, 234, 0.75), inset 0 0 0 5px rgba(243, 240, 234, 0.5);
-				animation: ring 2.6s ease-in-out infinite;
-			}
-			#guide .ring::after {
-				content: ''; position: absolute; inset: -14px; border: 1.2px solid #55585e; border-radius: 50%;
-				animation: ring 2.6s ease-in-out 0.4s infinite;
-			}
-			@keyframes ring { 0%, 100% { transform: scale(0.95); opacity: 0.45; } 50% { transform: scale(1.06); opacity: 0.95; } }
 			#guide .how {
 				position: absolute; left: calc(var(--r, 60px) / 2 + 22px); top: 0; transform: translateY(-50%);
 				display: flex; align-items: center; gap: 14px; white-space: nowrap;
 				text-shadow: 0 0 6px #f3f0ea, 0 0 12px #f3f0ea, 0 0 20px #f3f0ea;
 			}
+			#guide .say { display: inline-flex; align-items: center; gap: 6px; }
+			#guide .hand { flex: none; }
 			#guide .keys { display: grid; grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(2, 26px); gap: 3px; }
 			#guide kbd {
 				display: grid; place-items: center; font: 13px/1 system-ui, sans-serif; color: #4a4d53;
@@ -66,12 +58,9 @@
 			@media (max-width: 600px) {
 				#guide .how { left: 0; top: calc(var(--r, 60px) / 2 + 18px); transform: translateX(-50%); }
 			}
-			@media (prefers-reduced-motion: reduce) { #guide .ring, #guide .ring::after { animation: none; } }
 			#welcome { transition: opacity 1.6s ease; }
-			#welcome .hint { font-style: normal; font-size: 0.62em; letter-spacing: 0.04em; margin-top: 1.1em; color: #5a5d63; }
 			body.awake #welcome { opacity: 0; }
 			@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-			@media (prefers-reduced-motion: reduce) { #welcome p { animation-duration: 0.01s; } }
 		</style>
 	</head>
 	<body>

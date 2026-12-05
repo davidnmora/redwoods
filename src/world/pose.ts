@@ -17,9 +17,24 @@ export interface PoseState {
 	tailV: number;
 	gait: number;
 	yaw: number;
+	/** Seconds until the next idle flick of the tail, and flicks still to come in this one. */
+	twitchIn: number;
+	twitchLeft: number;
 }
 
-export const createPose = (): PoseState => ({ pitch: 0, stretch: 1, stretchV: 0, tail: 0, tailV: 0, gait: 0, yaw: 0 });
+export const createPose = (): PoseState => ({
+	pitch: 0,
+	stretch: 1,
+	stretchV: 0,
+	tail: 0,
+	tailV: 0,
+	gait: 0,
+	yaw: 0,
+	twitchIn: 1.5 + Math.random() * 5,
+	twitchLeft: 0
+});
+
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const rump = new THREE.Vector3();
 const turn = (from: number, to: number, amount: number) => from + (to - from) * Math.min(1, amount);
@@ -75,6 +90,20 @@ export function poseSquirrel(
 	if (landed) {
 		pose.stretchV -= Math.min(9, s.impact * 0.45);
 		pose.tailV -= Math.min(22, s.impact * 1.1); // the tail whips up and over to catch the balance
+	}
+	// A squirrel at rest is never quite at rest: every few seconds, at no particular moment, the
+	// tail flicks, usually twice. (It is how you can tell the live ones from the painted ones.)
+	if (!air && !crouching && speed < 0.5 && !calm) {
+		pose.twitchIn -= dt;
+		if (pose.twitchIn <= 0) {
+			if (pose.twitchLeft === 0) pose.twitchLeft = Math.random() < 0.7 ? 2 : Math.random() < 0.5 ? 1 : 3;
+			pose.tailV -= 5.5 + Math.random() * 3;
+			pose.twitchLeft--;
+			pose.twitchIn = pose.twitchLeft > 0 ? 0.13 + Math.random() * 0.05 : 2.2 + Math.random() * 6;
+		}
+	} else {
+		pose.twitchLeft = 0;
+		pose.twitchIn = Math.max(pose.twitchIn, 0.8);
 	}
 	pose.stretchV += ((stretchTarget - pose.stretch) * 420 - pose.stretchV * 26) * dt;
 	pose.stretch += pose.stretchV * dt;
