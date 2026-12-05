@@ -1,0 +1,99 @@
+# Plan
+
+The working plan for this site, kept current as work lands. Newest decisions win; history is in git.
+
+## Vision
+
+A personal site as a small redwood forest, painted live in watercolor and pencil.
+
+- **Gently 3D.** Everything is really rendered in 3D, but you never fly a camera: you drag, or steer
+  a squirrel with the arrow keys, and the view eases a few degrees around the world to follow.
+- **Trees are bodies of work.** Each redwood covers a medium or a larger body of work; thoughts,
+  projects and ideas hang in its branches. Related trees stand close (family circles), unrelated
+  ones stand apart.
+- **Redwoods as they are in Boulder Creek:** huge, old, wise; trunks in fibrous blacks, browns, reds.
+- **It opens above the canopy,** mist rolling through the tree tips, and text fades in:
+  "welcome, beloved. we're all just pretending... so i thought perhaps it'd be fun to pretend to be
+  squirrels".
+- **You are a squirrel.** Dragging moves the view and the squirrel jumps and scurries to keep up;
+  arrow keys (and space to jump) control it directly. Its animation and jump feel deserve real care.
+- **Content stays in the world.** Arriving at a hanging thing brings up a title, a line or two and a
+  link around it, the camera frames it and the rest of the scene quietens. No modals, no page changes.
+- **A playground.** Sliders for everything, and lab pages to compare versions side by side.
+- **Desktop and mobile both matter.**
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Stack | Vite + TypeScript + Three.js. No UI framework. Tweakpane for dev panels. |
+| Three.js | Plumbing only (scene graph, math, instancing, render targets). Shaders and passes are ours. |
+| Look | Watercolor wash + pencil outline, after Wild's tree, moving toward its own palette (fog greys, bark reds, deep greens). |
+| World shape | Mostly side-on. The squirrel moves on a climbable graph: trunks, branches, and jump edges between neighbouring trees. Up means climb. |
+| Navigation | One movement system, two drivers: arrow keys steer; dragging moves the camera and the squirrel pathfinds over the same graph to catch up. |
+| Content | JSON in `content/`, real HTML in the page for every item (deep links, no-WebGL and reduced-motion fallback). An authoring UI for David, dev-only. |
+| Generators | Redwood, squirrel and movement are written from scratch as pure functions of (params, seed). No physics engine, no Blender animation. |
+| Old site | `personal-website` stays live until this is ready, then the domain moves. |
+
+## Layout of the code
+
+| Path | What |
+| --- | --- |
+| `src/params/` | The params registry: schema, presets, Tweakpane panel. |
+| `src/paint/` | The watercolor renderer: passes, shaders, look params. |
+| `src/flora/` | Generators that return paint data (redwood first). |
+| `src/lab/` | The lab shell: variants side by side, panel, URL state. |
+| `src/content/` | Typed loader for `content/forest.json`. |
+| `src/world/` | The home page: grove layout, camera rig, intro. |
+| `src/dev/` | Dev-only Vite plugin that writes presets and content to disk. |
+| `lab/<name>/index.html` | One page per lab. |
+| `presets/<module>/<name>.json` | Named slider settings, committed. |
+| `scripts/shoot.mjs` | Headless screenshots of any page, so agents can see their work. |
+
+## Phases
+
+Status: `[x]` done, `[~]` in progress, `[ ]` not started.
+
+### 1. Foundations
+- [~] Repo, Vite + TS + Three, pushed to GitHub
+- [~] Params registry (schema, presets on disk, panel)
+- [~] Lab shell with side-by-side variants
+- [~] Watercolor renderer ported from the study and generalised to many objects and pigments
+- [~] First-pass redwood (rough on purpose: it exists to exercise the renderer and the lab)
+- [~] Screenshot script
+- [~] Content model, seeded from the old site and the YouTube channel
+
+### 2. Studies (in the labs)
+- [ ] Redwood: trunk silhouette, bark (fibre, furrows, fire scars), crown, foliage sprays, family circles
+- [ ] Fog and mist: canopy-top mist, depth haze
+- [ ] Squirrel body: procedural rig (spine, tail spring chain, legs), turntable lab
+- [ ] Squirrel movement: scurry, climb, jump (crouch, launch, tuck, reach, land), a test course with
+      trajectory traces and A/B presets. Start with a capsule; looks come after feel.
+- [ ] Hanging things: how a GIF, an image or a note hangs and reads in paint
+
+### 3. World
+- [ ] Forest layout from content relatedness, with hand overrides
+- [ ] Climbable graph and pathfinding
+- [ ] Camera rig (follow, slight yaw, zoom out while travelling)
+- [ ] Drag and keyboard drivers; touch
+- [ ] Intro: above the canopy, mist, the welcome text
+
+### 4. Content
+- [ ] Arriving at an item: framing, text around it, quietening the rest
+- [ ] Deep links and the plain-HTML layer
+- [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
+
+### 5. Launch
+- [ ] Mobile performance tiers (resolution cap, stroke counts)
+- [ ] Accessibility: keyboard, reduced motion, screen readers via the HTML layer
+- [ ] Deploy, move the domain
+
+## Open questions
+
+- How the squirrel and a 60 m tree share a frame: stylised scale, or camera zoom, or both.
+- Whether hanging media are painted (pigment on the sheet) or pasted (a photo pinned to the picture).
+- Night, seasons, weather: later, if at all.
+
+## Log
+
+- 2026-12-05: Plan agreed. Repo created. Phase 1 started.
