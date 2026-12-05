@@ -10,6 +10,7 @@ import { Painter, Stage } from '../paint/painter';
 import { createPane, createPanel } from '../params/panel';
 import { getPreset } from '../params/presets';
 import { resolve } from '../params/schema';
+import { createBends } from '../world/bends';
 import { buildClimbable } from '../world/climb';
 import { createSquirrelState, motionParams, step, type Input } from '../world/motion';
 import { createFigure, poseFigure } from '../world/rig';
@@ -33,6 +34,7 @@ const world = buildClimbable([{ skeleton: tree.skeleton, x: 0, z: 0, rotation: 0
 for (const mesh of stage.wash.children) mesh.rotation.y = 0.4;
 for (const mesh of stage.strokes.children) mesh.rotation.y = 0.4;
 
+const bends = createBends(world, painter);
 const figure = createFigure(painter, stage, createSquirrelRig(resolve(squirrelParams, { size: 1.9 })));
 // the longest limb reaching right, somewhere in the middle
 let seat = 0;
@@ -157,16 +159,18 @@ function frame(now: number) {
 			const perch = world.perches[squirrel.hold.perch];
 			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
 		}
-		poseFigure(figure, squirrel, motion, slope, STEP);
+		bends.step([squirrel], STEP);
+		poseFigure(figure, squirrel, motion, slope, STEP, squirrel.hold.kind === 'perch' ? bends.sagAt(squirrel.hold.perch, squirrel.x) : 0);
 	}
 	focus.x += (squirrel.x - focus.x) * Math.min(1, (dt / slow) * 5);
 	focus.y += (squirrel.y + 0.8 - focus.y) * Math.min(1, (dt / slow) * 5);
 	const distance = view / 2 / Math.tan((camera.fov * Math.PI) / 360);
 	camera.position.set(focus.x, focus.y + 0.5, distance);
 	camera.lookAt(focus.x, focus.y, 0);
+	bends.show();
 	painter.fit(look);
 	painter.render(stage, camera, look, time);
 	if (++frames === 2) window.__ready = true;
 }
 requestAnimationFrame(frame);
-Object.assign(window, { __squirrel: squirrel });
+Object.assign(window, { __squirrel: squirrel, __bends: bends, __seat: seat, __limb: limb });

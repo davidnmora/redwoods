@@ -9,13 +9,14 @@
 import * as THREE from 'three';
 import { forest } from './content/forest';
 import { createSquirrelRig, squirrelParams } from './fauna/squirrel';
-import { createRedwood, redwoodParams } from './flora/redwood';
+import { createRedwood, redwoodParams, type ExtraLimb } from './flora/redwood';
 import { paintParams } from './paint/look';
 import { Painter, Stage } from './paint/painter';
 import { getPreset } from './params/presets';
 import { resolve } from './params/schema';
 import { createRandom } from './util/random';
 import { arrived, autopilot, type Goal } from './world/autopilot';
+import { createBends } from './world/bends';
 import { buildClimbable, type PlacedTree } from './world/climb';
 import { createFriends } from './world/friends';
 import { createHangings } from './world/hangings';
@@ -41,6 +42,16 @@ const trunkOfTree = new Map<string, number>();
 const wayGroves: WayGrove[] = [];
 let cursor = 0;
 let tallest = 0;
+// First where each tree stands and how it is built...
+interface Standing {
+	grove: number;
+	x: number;
+	z: number;
+	away: number;
+	values: ReturnType<typeof resolve<typeof redwoodParams.schema>>;
+	extras: ExtraLimb[];
+}
+const standing: Standing[] = [];
 forest.groves.forEach((grove, g) => {
 	// A family stands as redwoods do: trunks a few steps apart, sprung from one old root, each
 	// leaning a little away from the others.
@@ -50,34 +61,61 @@ forest.groves.forEach((grove, g) => {
 	const wayGrove: WayGrove = { id: grove.id, title: grove.title, trees: [] };
 	wayGroves.push(wayGrove);
 	grove.trees.forEach((content, t) => {
-		trunkOfTree.set(content.id, placed.length);
+		trunkOfTree.set(content.id, standing.length);
 		const height = random.range(57, 66);
 		const x = cursor + t * spread + random.range(-0.8, 0.8);
 		const z = n > 1 ? random.range(-3.5, 3.5) : 0;
 		const away = Math.atan2(-z * 0.6, n > 1 ? x - centre || 0.01 : 1);
-		const data = createRedwood(
-			resolve(redwoodParams, {
-				seed: 1 + g * 17 + t * 5,
-				height,
-				girth: random.range(1.2, 2),
-				flare: random.range(0.6, 1.2),
-				lean: n > 1 ? random.range(0.03, 0.07) : 0.01,
-				crownStart: random.range(0.42, 0.52),
-				fibres: 800,
-				plates: 110,
-				needles: 1300
-			})
-		);
-		const tree = painter.createPainted(data);
-		tree.setPosition(x, 0, z);
-		tree.setRotationY(away);
-		stage.add(tree);
-		placed.push({ skeleton: data.skeleton, x, z, rotation: away });
+		const values = resolve(redwoodParams, {
+			seed: 1 + g * 17 + t * 5,
+			height,
+			girth: random.range(1.2, 2),
+			flare: random.range(0.6, 1.2),
+			lean: n > 1 ? random.range(0.03, 0.07) : 0.01,
+			crownStart: random.range(0.42, 0.52),
+			fibres: 800,
+			plates: 110,
+			needles: 1300
+		});
+		standing.push({ grove: g, x, z, away, values, extras: [] });
 		wayGrove.trees.push({ id: content.id, title: content.title, x, z, height });
 		tallest = Math.max(tallest, height);
 	});
 	cursor += (n - 1) * spread + 17; // open ground between families
 });
+// ...then the few limbs that reach right across to a neighbour, as some do in a real grove. Most
+// neighbours have to be jumped between; these can be walked. There is always one across the open
+// ground between two families, so the whole forest can be crossed without touching the ground.
+for (let i = 0; i + 1 < standing.length; i++) {
+	const a = standing[i];
+	const b = standing[i + 1];
+	if (a.grove === b.grove && random() < 0.5) continue;
+	const y = 0.6 * Math.min(a.values.height, b.values.height) + random.range(-5, 5);
+	// where each trunk's middle is at that height (they lean), and how thick it is there
+	const axis = (tree: Standing) => {
+		const t = y / tree.values.height;
+		const drift = t * t * tree.values.height * tree.values.lean;
+		return {
+			x: tree.x + drift * Math.cos(tree.away),
+			z: tree.z - drift * Math.sin(tree.away),
+			r: tree.values.girth * (0.035 + 0.965 * Math.pow(1 - t, tree.values.taper))
+		};
+	};
+	const pa = axis(a);
+	const pb = axis(b);
+	const towards = Math.atan2(pb.z - pa.z, pb.x - pa.x);
+	const gap = Math.hypot(pb.x - pa.x, pb.z - pa.z);
+	a.extras.push({ angle: a.away + towards, height: y, length: gap / 2 - pa.r + 1.1 });
+	b.extras.push({ angle: b.away + towards + Math.PI, height: y, length: gap / 2 - pb.r + 1.1 });
+}
+for (const tree of standing) {
+	const data = createRedwood(tree.values, tree.extras);
+	const painted = painter.createPainted(data);
+	painted.setPosition(tree.x, 0, tree.z);
+	painted.setRotationY(tree.away);
+	stage.add(painted);
+	placed.push({ skeleton: data.skeleton, x: tree.x, z: tree.z, rotation: tree.away });
+}
 const middle = (placed[0].x + placed[placed.length - 1].x) / 2;
 // More forest behind, out of reach, fading into the haze. (Hidden in the zoomed-out view, where
 // only the trees that stand for something should be read.)
@@ -93,6 +131,7 @@ for (let i = 0; i < 14; i++) {
 	backdrop.push(tree);
 }
 const world = buildClimbable(placed);
+const bends = createBends(world, painter);
 
 // --- the squirrel --------------------------------------------------------------------------
 const figure = createFigure(
@@ -166,7 +205,6 @@ addEventListener('keydown', (e) => {
 	if (!key || e.metaKey || e.ctrlKey || e.altKey) return;
 	e.preventDefault();
 	keys.add(key);
-	if (overviewOn) setOverview(false);
 	goal = null;
 	following = true;
 	wake();
@@ -188,7 +226,8 @@ let viewHeight = 18;
 const unitsPerPixel = () => viewHeight / innerHeight;
 
 // Zoomed right out, the whole forest is in frame, with its names. A pinch or a scroll (or the
-// button) goes out; the other way, a tap on a tree, or any key that moves the squirrel, comes back.
+// button) goes out; the other way, or a tap on a tree or on a hanging thing, comes back. The keys
+// still move the squirrel while zoomed out.
 let overviewOn = false;
 let overview = 0; // eased 0..1
 const setOverview = (on: boolean) => {
@@ -280,10 +319,12 @@ const hangings = createHangings({
 	world,
 	trunkOf: (id) => trunkOfTree.get(id) ?? 0,
 	camera,
+	sagAt: bends.sagAt,
 	goTo: (x, y) => {
 		wake();
 		setGoal(x, y);
 		following = true;
+		if (overviewOn) setOverview(false); // asked for from the zoomed-out view: go in to it
 	}
 });
 let quiet = 0;
@@ -300,6 +341,7 @@ const friends = createFriends({
 	hangings,
 	camera,
 	motion,
+	bends,
 	start: seatSpot
 });
 
@@ -366,8 +408,10 @@ function frame(t: number) {
 			const perch = world.perches[squirrel.hold.perch];
 			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
 		}
-		poseFigure(figure, squirrel, motion, slope, STEP);
 		friends.step(squirrel, focusId, STEP, touched || !landing);
+		bends.step([squirrel, ...friends.squirrels()], STEP);
+		const sag = squirrel.hold.kind === 'perch' ? bends.sagAt(squirrel.hold.perch, squirrel.x) : 0;
+		poseFigure(figure, squirrel, motion, slope, STEP, sag);
 	}
 
 	// The view: close on the squirrel, a little ahead of where it is going, easing out when it
@@ -422,7 +466,7 @@ function frame(t: number) {
 		for (const tree of backdrop) for (const part of tree.parts) part.visible = showBackdrop;
 	}
 
-	const hung = hangings.update({ squirrel, time, dt, width: innerWidth, height: innerHeight });
+	const hung = hangings.update({ squirrel, time, dt, width: innerWidth, height: innerHeight, overview });
 	framing = hung.focus;
 	focusId = hung.focus?.id ?? null;
 	friends.draw(innerWidth, innerHeight);
@@ -441,6 +485,7 @@ function frame(t: number) {
 	look.wash = 1 - 0.45 * quiet;
 	look.outline = 0.9 - 0.5 * quiet;
 
+	bends.show();
 	painter.fit(look);
 	painter.render(stage, camera, look, time);
 	if (++frames === 2) window.__ready = true;

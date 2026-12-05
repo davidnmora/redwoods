@@ -15,6 +15,11 @@ export interface PaintData {
 		dark: Float32Array;
 		/** 0..1, the same across one "thing": the pencil draws a line where it changes. */
 		id: Float32Array;
+		/**
+		 * Two per vertex, for things that can bend: which limb the vertex rides on (its number + 1;
+		 * 0 = none) and how far out along it (0 at the trunk .. 1 at the tip). See world/bends.ts.
+		 */
+		limb?: Float32Array;
 	};
 	strokes: {
 		count: number;
@@ -29,6 +34,8 @@ export interface PaintData {
 		dark: Float32Array;
 		/** alpha, looseness (0 tidy .. 1 unruly) */
 		style: Float32Array;
+		/** As `mesh.limb`, two per stroke. */
+		limb?: Float32Array;
 	};
 	bounds: { height: number; radius: number };
 }
@@ -52,6 +59,9 @@ export class PaintBuilder {
 	private light: number[] = [];
 	private dark: number[] = [];
 	private id: number[] = [];
+	private limb: number[] = [];
+	private onLimb = 0;
+	private along = 0;
 	private s = {
 		position: [] as number[],
 		tangent: [] as number[],
@@ -60,28 +70,39 @@ export class PaintBuilder {
 		random: [] as number[],
 		light: [] as number[],
 		dark: [] as number[],
-		style: [] as number[]
+		style: [] as number[],
+		limb: [] as number[]
 	};
 
 	constructor(private random: () => number) {}
 
 	/**
+	 * Everything added from here on rides on limb number `index` (0 and up; pass -1 for "none"),
+	 * `along` of the way out, and will bend with it. A triangle may give its own three values.
+	 */
+	ride(index: number, along = 0) {
+		this.onLimb = index + 1;
+		this.along = along;
+	}
+
+	/**
 	 * One flat triangle of wash. `outward` is any vector pointing away from the inside of the
 	 * thing: the face normal is flipped to agree with it, so winding does not matter.
 	 */
-	triangle(a: Vec3, b: Vec3, c: Vec3, pigment: Pigment, id: number, outward: Vec3): Tri | null {
+	triangle(a: Vec3, b: Vec3, c: Vec3, pigment: Pigment, id: number, outward: Vec3, along?: [number, number, number]): Tri | null {
 		let n = cross(sub(b, a), sub(c, a));
 		const area = length(n) / 2;
 		if (area < 1e-7) return null;
 		n = normalize(n);
 		if (dot(n, outward) < 0) n = scale(n, -1);
-		for (const p of [a, b, c]) {
+		[a, b, c].forEach((p, i) => {
+			this.limb.push(this.onLimb, along ? along[i] : this.along);
 			this.position.push(p[0], p[1], p[2]);
 			this.normal.push(n[0], n[1], n[2]);
 			this.light.push(...pigment.light);
 			this.dark.push(...pigment.dark);
 			this.id.push(id);
-		}
+		});
 		return { a, b, c, normal: n, area };
 	}
 
@@ -104,6 +125,7 @@ export class PaintBuilder {
 		s.light.push(...pigment.light);
 		s.dark.push(...pigment.dark);
 		s.style.push(alpha, loose);
+		s.limb.push(this.onLimb, this.along);
 	}
 
 	build(bounds: PaintData['bounds']): PaintData {
@@ -116,7 +138,8 @@ export class PaintBuilder {
 				normal: f(this.normal),
 				light: f(this.light),
 				dark: f(this.dark),
-				id: f(this.id)
+				id: f(this.id),
+				limb: f(this.limb)
 			},
 			strokes: {
 				count: s.position.length / 3,
@@ -127,7 +150,8 @@ export class PaintBuilder {
 				random: f(s.random),
 				light: f(s.light),
 				dark: f(s.dark),
-				style: f(s.style)
+				style: f(s.style),
+				limb: f(s.limb)
 			},
 			bounds
 		};

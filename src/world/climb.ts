@@ -15,6 +15,15 @@ export interface Trunk {
 
 export interface Perch {
 	tree: number;
+	/** Which of its tree's limbs it is (the number the tree's own bending knows it by), and where the tree stands. */
+	limb: number;
+	treeX: number;
+	/**
+	 * The limb of a neighbouring tree that this one's tip touches, if any (else -1). Most limbs
+	 * stop short of their neighbours and have to be jumped from; a few reach all the way, and
+	 * those can simply be walked across.
+	 */
+	bridge: number;
 	/** -1 reaches left of its trunk, +1 right. */
 	dir: -1 | 1;
 	rootX: number;
@@ -74,16 +83,19 @@ export function buildClimbable(trees: PlacedTree[], minReach = 2.5): Climbable {
 			rAt: sampler(spine, (p) => p.y, (p) => p.r)
 		};
 		trunks.push(trunk);
-		for (const limb of tree.skeleton.limbs) {
-			if (!limb.live) continue;
+		tree.skeleton.limbs.forEach((limb, limbIndex) => {
+			if (!limb.live) return;
 			const points = limb.spine.map((p) => world({ x: p[0], y: p[1], z: p[2] }));
 			const root = points[0];
 			const tip = points[points.length - 1];
-			if (Math.abs(tip.x - root.x) < minReach) continue;
+			if (Math.abs(tip.x - root.x) < minReach) return;
 			const dir = tip.x > root.x ? 1 : -1;
 			const sorted = dir > 0 ? points : [...points].reverse();
 			perches.push({
 				tree: index,
+				limb: limbIndex,
+				treeX: tree.x,
+				bridge: -1,
 				dir,
 				rootX: root.x,
 				tipX: tip.x,
@@ -93,8 +105,31 @@ export function buildClimbable(trees: PlacedTree[], minReach = 2.5): Climbable {
 				yAt: sampler(sorted, (p) => p.x, (p) => p.y),
 				zAt: sampler(sorted, (p) => p.x, (p) => p.z)
 			});
-		}
+		});
 	});
+
+	// Bridges: a limb reaching right whose tip really does meet the tip of one reaching left from
+	// another tree (close in height and in depth, not just overlapping on screen). Each limb
+	// bridges to at most one other: the best fit.
+	const fits: { a: number; b: number; off: number }[] = [];
+	perches.forEach((a, ai) => {
+		if (a.dir < 0) return;
+		perches.forEach((b, bi) => {
+			if (b.dir > 0 || b.tree === a.tree || b.rootX <= a.rootX) return;
+			const overlap = a.tipX - b.tipX; // how far the two tips pass each other
+			if (overlap < -0.6 || overlap > 3.5) return;
+			const meet = Math.min(a.maxX, Math.max(b.minX, (a.tipX + b.tipX) / 2));
+			const dy = Math.abs(a.yAt(meet) - b.yAt(meet));
+			const dz = Math.abs(a.zAt(meet) - b.zAt(meet));
+			if (dy < 0.6 && dz < 1.3) fits.push({ a: ai, b: bi, off: dy + dz * 0.4 });
+		});
+	});
+	fits.sort((p, q) => p.off - q.off);
+	for (const fit of fits) {
+		if (perches[fit.a].bridge >= 0 || perches[fit.b].bridge >= 0) continue;
+		perches[fit.a].bridge = fit.b;
+		perches[fit.b].bridge = fit.a;
+	}
 	return { trunks, perches };
 }
 

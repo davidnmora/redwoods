@@ -78,7 +78,8 @@ export class Painter {
 		uWind: { value: new THREE.Vector2(0, 0.00014) },
 		uFog: { value: new THREE.Vector4(0, 0, 0, 1) },
 		uMist: { value: new THREE.Vector2(0.03, 0.5) },
-		uSheets: { value: new THREE.Vector3(14, 30, 0) }
+		uSheets: { value: new THREE.Vector3(14, 30, 0) },
+		uBends: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 0)) }
 	};
 	private washMaterial: THREE.RawShaderMaterial;
 	private strokeMaterial: THREE.RawShaderMaterial;
@@ -212,6 +213,7 @@ export class Painter {
 		mesh.setAttribute('light', new THREE.BufferAttribute(data.mesh.light, 3));
 		mesh.setAttribute('dark', new THREE.BufferAttribute(data.mesh.dark, 3));
 		mesh.setAttribute('id', new THREE.BufferAttribute(data.mesh.id, 1));
+		mesh.setAttribute('limb', new THREE.BufferAttribute(data.mesh.limb ?? new Float32Array(data.mesh.count * 2), 2));
 		const wash = new THREE.Mesh(mesh, opts.clear ? this.washClear : this.washMaterial);
 		wash.frustumCulled = false; // the wind moves things in the shader
 
@@ -229,6 +231,7 @@ export class Painter {
 		instanced('iLight', s.light, 3);
 		instanced('iDark', s.dark, 3);
 		instanced('iStyle', s.style, 2);
+		instanced('iLimb', s.limb ?? new Float32Array(s.count * 2), 2);
 		quads.instanceCount = s.count;
 		const strokes = new THREE.Mesh(quads, opts.clear ? this.strokeClear : this.strokeMaterial);
 		strokes.frustumCulled = false;
@@ -258,6 +261,18 @@ export class Painter {
 				quads.dispose();
 			}
 		};
+	}
+
+	/**
+	 * Which limbs are bowing just now (at most six: the rest are taken as straight). `treeX` is
+	 * the x the tree was placed at, `limb` its limb's number, `sag` how far the tip is down.
+	 */
+	setBends(bends: { treeX: number; limb: number; sag: number }[]) {
+		this.shared.uBends.value.forEach((v, i) => {
+			const b = bends[i];
+			if (b) v.set(b.treeX, b.limb + 1, b.sag);
+			else v.set(0, 0, 0);
+		});
 	}
 
 	/** Match the canvas to its CSS size. Call before a frame; cheap when nothing changed. */

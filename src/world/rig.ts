@@ -285,7 +285,7 @@ const put = (part: Painted, matrix: THREE.Matrix4) => {
 };
 
 /** One step of the figure: ease towards the stance the movement calls for, and place every part. */
-export function poseFigure(fig: Figure, s: SquirrelState, p: MotionParams, slope: number, dt: number) {
+export function poseFigure(fig: Figure, s: SquirrelState, p: MotionParams, slope: number, dt: number, sag = 0) {
 	const { rig } = fig;
 	const size = rig.size;
 	const { stance, pitch, quick, gait } = aim(fig, s, p, slope, dt);
@@ -310,7 +310,8 @@ export function poseFigure(fig: Figure, s: SquirrelState, p: MotionParams, slope
 	}
 
 	// --- the frame the squirrel is drawn in: where it is, turned to face its way ---
-	frame.makeRotationY(fig.yaw).setPosition(s.x, s.y, s.z);
+	// (`sag`: how far the limb under it is bowed just now)
+	frame.makeRotationY(fig.yaw).setPosition(s.x, s.y - sag, s.z);
 	// --- the surface it is on, as the feet know it: x along it, y out of it. On a trunk this is
 	// rolled, so the back comes round towards the viewer and the animal sits on the near face of
 	// the bark, not out on its edge. ---

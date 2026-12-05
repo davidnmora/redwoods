@@ -62,15 +62,13 @@ const NARROW = 600; // px: phones get shorter titles and steeper labels
 const HEIGHT_FRAC = 0.6;
 const TIP_LIFT = 2; // world units above a tree's tip that its tick starts
 const GAP = 6; // px between the tallest tip of a grove and where its labels start
-const BACK_BOTTOM = 76; // px: the back control and its hint occupy the top centre
-const BACK_HALF = 74;
 const MIN_CHARS = 9;
 const FONT = 12; // px, for the estimate of how far a label runs
 
 /** How a tree label is laid out: wide screens lean gently, phones lean steeply and say less. */
 const LAYOUT = {
-	wide: { lean: 26, chars: 24, grove: 15, wrap: 220 },
-	narrow: { lean: 55, chars: 19, grove: 12.5, wrap: 120 }
+	wide: { lean: 26, chars: 30, grove: 15, wrap: 220 },
+	narrow: { lean: 55, chars: 26, grove: 12.5, wrap: 120 }
 };
 type Layout = (typeof LAYOUT)['wide'];
 
@@ -98,11 +96,20 @@ function clip(s: string, n: number): string {
 	return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
 }
 
+const SVG_OPEN = '<svg viewBox="0 0 28 28" width="34" height="34" aria-hidden="true" focusable="false" fill="none" ';
+const SVG_STROKE = 'stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">';
+/** Close in: three small trees, "see the whole forest". */
 const SVG_FOREST =
-	'<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false" fill="none" ' +
-	'stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
+	SVG_OPEN +
+	SVG_STROKE +
 	'<path d="M5 24 L5 14 M3.6 17 L5 10 L6.4 17"/><path d="M14 24 L14 8 M12.4 13 L14 3.5 L15.6 13"/>' +
 	'<path d="M23 24 L23 15 M21.6 18 L23 11 L24.4 18"/><path d="M2 24.5 H26" opacity="0.5"/></svg>';
+/** Zoomed out: one tree close up inside a hairline ring, "back to the trees". */
+const SVG_TREE =
+	SVG_OPEN +
+	SVG_STROKE +
+	'<circle cx="14" cy="14" r="12.6" opacity="0.55"/><path d="M14 22 L14 8.5 M11.4 14 L14 5.5 L16.6 14 M10.4 18.5 L14 11 L17.6 18.5"/>' +
+	'<path d="M9.5 22.2 H18.5" opacity="0.5"/></svg>';
 
 interface TreeLabel {
 	tree: WayTree;
@@ -156,10 +163,21 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 		if (g) goToTree(nearestTree(g, lastX));
 	});
 	const nextName = el('span', 'way-name', next);
-	const whole = button('way-whole', bar, () => ctx.setOverview(true));
-	whole.innerHTML = SVG_FOREST;
-	whole.title = 'see the whole forest';
-	whole.setAttribute('aria-label', 'see the whole forest');
+	// a toggle at the bottom right, in both modes
+	let zoomedOut = false;
+	const whole = button('way-whole', ctx.host, () => ctx.setOverview(!zoomedOut));
+	whole.hidden = true;
+	const setWhole = (out: boolean) => {
+		zoomedOut = out;
+		whole.innerHTML = out ? SVG_TREE : SVG_FOREST;
+		const name = out ? 'back to the trees' : 'see the whole forest';
+		whole.title = name;
+		whole.setAttribute('aria-label', name);
+		whole.setAttribute('aria-pressed', String(out));
+		whole.classList.toggle('out', out);
+	};
+	setWhole(false);
+	let wholeOn = false;
 	prev.hidden = true;
 	next.hidden = true;
 
@@ -196,13 +214,6 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 	const layer = el('div', 'way-labels', ctx.host);
 	layer.hidden = true;
 	layer.setAttribute('inert', '');
-	const back = button('way-back', ctx.host, () => ctx.setOverview(false));
-	el('span', 'way-long', back, '← back to the trees');
-	el('span', 'way-short', back, '← back');
-	back.setAttribute('aria-label', 'back to the trees');
-	const hint = el('div', 'way-hint', ctx.host, 'tap a tree to go there');
-	back.hidden = true;
-	hint.hidden = true;
 
 	const pick = (t: WayTree) => {
 		goToTree(t);
@@ -277,6 +288,18 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 				else bar.setAttribute('inert', '');
 			}
 
+			if (f.overviewOn !== zoomedOut) setWhole(f.overviewOn);
+			if (f.awake !== wholeOn) {
+				wholeOn = f.awake;
+				if (wholeOn) {
+					whole.hidden = false;
+					requestAnimationFrame(() => whole.classList.toggle('on', wholeOn));
+				} else {
+					whole.classList.remove('on');
+					whole.hidden = true;
+				}
+			}
+
 			// the zoomed-out view
 			const showLayer = f.overview > LABELS_FROM;
 			if (showLayer !== layerOn) {
@@ -287,14 +310,8 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 			const wantControls = showLayer && f.overviewOn;
 			if (wantControls !== controlsOn) {
 				controlsOn = wantControls;
-				back.hidden = !wantControls;
-				hint.hidden = !wantControls;
 				if (wantControls) layer.removeAttribute('inert');
 				else layer.setAttribute('inert', '');
-				requestAnimationFrame(() => {
-					back.classList.toggle('on', controlsOn);
-					hint.classList.toggle('on', controlsOn);
-				});
 			}
 			if (!showLayer) return;
 
@@ -310,7 +327,6 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 				setLayout(nw);
 			}
 			const lay = layout as Layout;
-			const mid = f.width / 2;
 			const rad = (lay.lean * Math.PI) / 180;
 			const cos = Math.cos(rad);
 			const sin = Math.sin(rad);
@@ -334,7 +350,7 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 				const anchor = top - GAP;
 				let rise = 0;
 				for (const l of gl.trees) {
-					// say as much as fits: not off the right edge, not up into the back control
+					// say as much as fits: not off the right edge, not off the top
 					const px = l.px;
 					const full = Math.min(l.tree.title.length, lay.chars);
 					let n = full;
@@ -342,7 +358,7 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 						const run = c * FONT * 0.5;
 						const endX = px + run * cos;
 						const endY = anchor - (run * sin + FONT * cos + 4);
-						return endY < 6 || endX > w - 10 || (endY < BACK_BOTTOM && endX > mid - BACK_HALF && px < mid + BACK_HALF);
+						return endY < 8 || endX > w - 10;
 					};
 					while (n > MIN_CHARS && bad(n)) n--;
 					const flip = n <= MIN_CHARS && px + n * FONT * 0.5 * cos > w - 10;
@@ -369,11 +385,8 @@ export function createWayfinding(ctx: WayfindingContext): Wayfinding {
 				const textW = gl.grove.title.length * lay.grove * 0.75;
 				const half = Math.min(textW, lay.wrap) / 2 + 6;
 				const boxH = Math.ceil(textW / lay.wrap) * lay.grove * 1.2 + 8;
-				let gx = Math.min(w - half, Math.max(half, sumX / gl.trees.length));
+				const gx = Math.min(w - half, Math.max(half, sumX / gl.trees.length));
 				let gy = Math.max(boxH + 4, anchor - rise - 14);
-				if (gy - boxH < BACK_BOTTOM && Math.abs(gx - mid) < BACK_HALF + half) {
-					gx = gx < mid ? mid - BACK_HALF - half : mid + BACK_HALF + half; // keep clear of the back control
-				}
 				// stagger upwards past any grove label already standing in the way
 				for (let pass = 0; pass < gi; pass++) {
 					const hit = boxes.find((o) => Math.abs(o.x - gx) < o.half + half && gy > o.top - 4 && gy - boxH < o.bottom);

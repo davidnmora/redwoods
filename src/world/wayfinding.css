@@ -1,10 +1,9 @@
-/* Wayfinding: the place bar (top centre) and the labels of the zoomed-out view.
+/* Wayfinding: the place bar (top centre), the zoom toggle (bottom right) and the labels of the zoomed-out view.
    Just words, hairlines and a paper-coloured halo: pencilled on the painting. */
 
 .way-bar,
 .way-labels,
-.way-back,
-.way-hint {
+.way-whole {
 	--ink: #4a4d53;
 	--pencil: #5a5d63;
 	--paper: #f3f0ea;
@@ -15,7 +14,7 @@
 
 .way-bar button,
 .way-labels button,
-.way-back {
+.way-whole {
 	appearance: none;
 	background: none;
 	border: 0;
@@ -30,15 +29,14 @@
 }
 .way-bar button:focus-visible,
 .way-labels button:focus-visible,
-.way-back:focus-visible {
+.way-whole:focus-visible {
 	outline: 1.5px solid var(--pencil);
 	outline-offset: 3px;
 	border-radius: 2px;
 }
 .way-bar [hidden],
 .way-labels[hidden],
-.way-back[hidden],
-.way-hint[hidden] {
+.way-whole[hidden] {
 	display: none;
 }
 
@@ -126,20 +124,28 @@
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
+
+/* --- the zoom toggle: bottom right, in both modes ----------------------------------------- */
 .way-whole {
 	position: fixed;
-	top: max(10px, env(safe-area-inset-top));
-	right: 14px;
-	width: 44px;
-	height: 44px;
+	right: max(10px, env(safe-area-inset-right));
+	bottom: max(10px, env(safe-area-inset-bottom));
+	width: 48px;
+	height: 48px;
 	display: grid;
 	place-items: center;
 	color: var(--ink);
-	filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 5px var(--paper));
-	transition: color 0.2s ease;
+	filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 5px var(--paper)) drop-shadow(0 0 9px var(--paper));
+	opacity: 0;
+	transition: opacity 0.9s ease, color 0.2s ease;
 }
-.way-whole:hover {
-	color: var(--ink);
+.way-whole.on {
+	opacity: 0.9;
+}
+.way-whole.on:hover,
+.way-whole.on:focus-visible,
+.way-whole.out {
+	opacity: 1;
 }
 
 /* --- the zoomed-out view -------------------------------------------------------------------- */
@@ -226,39 +232,6 @@
 	opacity: 0.45;
 }
 
-.way-back,
-.way-hint {
-	position: fixed;
-	left: 50%;
-	transform: translateX(-50%);
-	white-space: nowrap;
-	opacity: 0;
-	transition: opacity 0.5s ease;
-}
-.way-back {
-	top: max(14px, env(safe-area-inset-top));
-	min-height: 40px;
-	min-width: 40px;
-	font-size: 17px;
-	font-style: italic;
-	padding: 0 12px;
-}
-.way-hint {
-	top: calc(max(14px, env(safe-area-inset-top)) + 40px);
-	font-size: 12.5px;
-	font-style: italic;
-	letter-spacing: 0.03em;
-	color: var(--pencil);
-	pointer-events: none;
-}
-.way-back.on,
-.way-hint.on {
-	opacity: 1;
-}
-.way-short {
-	display: none;
-}
-
 /* --- phones ------------------------------------------------------------------------------- */
 @media (max-width: 600px) {
 	.way-bar {
@@ -296,15 +269,6 @@
 	.way-next::after {
 		content: '\203A';
 	}
-	.way-whole {
-		right: 6px;
-	}
-	.way-long {
-		display: none;
-	}
-	.way-short {
-		display: inline;
-	}
 	.way-tt {
 		font-size: 11px;
 	}
@@ -317,8 +281,7 @@
 @media (prefers-reduced-motion: reduce) {
 	.way-bar,
 	.way-bar.on,
-	.way-back,
-	.way-hint {
+	.way-whole {
 		transition-duration: 0.2s;
 	}
 }

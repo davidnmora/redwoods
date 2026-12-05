@@ -85,7 +85,18 @@ export interface RedwoodData extends PaintData {
 	skeleton: RedwoodSkeleton;
 }
 
-export function createRedwood(p: RedwoodParams): RedwoodData {
+/**
+ * A limb asked for by whoever places the tree, on top of the ones it grows by itself: one that
+ * reaches out to meet a neighbour's, say. `angle` is round the trunk in the tree's own space,
+ * `height` up from the ground, `length` out from the bark.
+ */
+export interface ExtraLimb {
+	angle: number;
+	height: number;
+	length: number;
+}
+
+export function createRedwood(p: RedwoodParams, extras: ExtraLimb[] = []): RedwoodData {
 	const random = createRandom(p.seed);
 	const seed = p.seed * 31;
 	const paint = new PaintBuilder(random);
@@ -278,7 +289,9 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 	const leafDeep = rgb(p.leafDeep);
 	const leafMid = rgb(p.leafMid);
 	const leafLight = rgb(p.leafLight);
-	const foliage: { a: Vec3; b: Vec3; c: Vec3; area: number; normal: Vec3; tangent: Vec3; pigment: Pigment }[] = [];
+	const foliage: { a: Vec3; b: Vec3; c: Vec3; area: number; normal: Vec3; tangent: Vec3; pigment: Pigment; limb: number; along: number }[] = [];
+	let riding = -1; // the limb whatever is being added rides on, and how far out
+	let ridingAt = 0;
 	const branchBark: Pigment = { light: mix(brown, red, 0.3), dark: mix(black, brown, 0.3) };
 	let widest = p.girth + p.flare;
 	const limbs: RedwoodSkeleton['limbs'] = [];
@@ -310,8 +323,10 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 			for (let s = 0; s < 4; s++) {
 				const n = sub(c0[s], spine[k]);
 				const outward = add(n, sub(c0[(s + 1) % 4], spine[k]));
-				paint.triangle(c0[s], c0[(s + 1) % 4], c1[s], branchBark, id, outward);
-				paint.triangle(c0[(s + 1) % 4], c1[(s + 1) % 4], c1[s], branchBark, id, outward);
+				const f0 = k / segments;
+				const f1 = (k + 1) / segments;
+				paint.triangle(c0[s], c0[(s + 1) % 4], c1[s], branchBark, id, outward, [f0, f0, f1]);
+				paint.triangle(c0[(s + 1) % 4], c1[(s + 1) % 4], c1[s], branchBark, id, outward, [f0, f1, f1]);
 			}
 		}
 		return { spine, out, side };
@@ -353,7 +368,7 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 					[edge[k], edge[k + 1], spine[k + 1]]
 				] as [Vec3, Vec3, Vec3][]) {
 					const tri = paint.triangle(a, b, c, pigment, id, [u[0] * 0.3, 1, u[2] * 0.3]);
-					if (tri) foliage.push({ ...tri, tangent, pigment });
+					if (tri) foliage.push({ ...tri, tangent, pigment, limb: riding, along: ridingAt });
 				}
 			}
 		}
@@ -370,11 +385,19 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 		const shape = (1 - p.crownTaper * Math.pow(up, 1.3)) * (0.55 + 0.45 * smoothstep(0, 0.18, up));
 		const length = p.branchLength * shape * random.range(0.65, 1.2);
 		const id = 0.45 + random() * 0.5;
-		const { spine, out, side } = limb(t, angle, length, p.droop * random.range(0.6, 1.3), p.upturn * random.range(0.5, 1.4), id);
+		grow(t, angle, length, p.droop * random.range(0.6, 1.3), p.upturn * random.range(0.5, 1.4), id, shape);
+	}
+	/** A live limb with its sprays. Everything on it is marked as riding on it, so it can bend. */
+	function grow(t: number, angle: number, length: number, droop: number, upturn: number, id: number, shape: number) {
+		riding = limbs.length;
+		paint.ride(riding, 0);
+		const { spine, out, side } = limb(t, angle, length, droop, upturn, id);
 		limbs.push({ spine, live: true });
 		widest = Math.max(widest, length + p.spraySize);
 		for (let s = 0; s < p.sprays; s++) {
 			const along = p.sprays > 1 ? 0.22 + (0.78 * s) / (p.sprays - 1) : 1;
+			ridingAt = along;
+			paint.ride(riding, along);
 			const index = Math.min(spine.length - 2, Math.floor(along * (spine.length - 1)));
 			const local = along * (spine.length - 1) - index;
 			const root = add(spine[index], scale(sub(spine[index + 1], spine[index]), local));
@@ -385,6 +408,8 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 			const size = p.spraySize * random.range(0.6, 1.25) * (0.6 + 0.4 * shape) * (0.7 + 0.3 * along);
 			spray(root, direction, size, id);
 		}
+		riding = -1;
+		paint.ride(-1);
 	}
 	// The leader: a tuft at the very top.
 	for (let i = 0; i < 5 && p.sprays > 0; i++) {
@@ -396,6 +421,10 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 		const t = random.range(0.12, Math.max(0.13, p.crownStart - 0.02));
 		const stub = limb(t, random() * TAU, random.range(0.6, 2.4), random.range(-0.1, 0.5), 0, trunkId + 0.12);
 		limbs.push({ spine: stub.spine, live: false });
+	}
+	// Limbs asked for from outside: long, nearly level, reaching for a neighbour.
+	for (const extra of extras) {
+		grow(clamp(extra.height / H, 0.05, 0.95), extra.angle, extra.length, 0.06, 0.07, 0.45 + random() * 0.5, 0.8);
 	}
 
 	// --- needles: short strokes that follow each spray outwards --------------------------------
@@ -414,8 +443,10 @@ export function createRedwood(p: RedwoodParams): RedwoodData {
 			light: mix(tri.pigment.light, leafLight as RGB, shade * 0.3),
 			dark: mix(tri.pigment.dark, leafDeep as RGB, shade * 0.5)
 		};
+		paint.ride(tri.limb, tri.along);
 		paint.stroke(position, tangent, tri.normal, length, length * random.range(0.26, 0.42), pigment, 0.92, 0.35);
 	}
+	paint.ride(-1);
 
 	const trunk: RedwoodSkeleton['trunk'] = [];
 	for (let i = 0; i <= 48; i++) {

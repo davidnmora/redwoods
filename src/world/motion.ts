@@ -225,6 +225,14 @@ export function step(s: SquirrelState, input: Input, world: Climbable, p: Motion
 				break;
 			}
 			if (perch.dir > 0 ? s.x > perch.tipX : s.x < perch.tipX) {
+				if (perch.bridge >= 0) {
+					// this limb touches the next tree's: straight across, no jump
+					const across = world.perches[perch.bridge];
+					s.hold = { kind: 'perch', perch: perch.bridge };
+					s.x = Math.min(across.maxX, Math.max(across.minX, s.x));
+					s.y = across.yAt(s.x);
+					break;
+				}
 				s.x = perch.tipX;
 				s.vx = 0;
 			}

@@ -42,6 +42,7 @@ uniform float uTime;
 uniform vec2 uWind;       // strength, sway per height squared
 uniform vec4 uFog;        // haze per unit, ceiling amount, ceiling height, how far below it thins out
 uniform vec2 uMist;       // scale, drift
+uniform vec3 uBends[6];   // limbs that are bending just now: tree x, limb number + 1, how far the tip is down
 uniform vec3 uSheets;     // depth (z) of the nearest sheet, spacing between sheets, amount
 
 // How light a point is, 0 dark .. 1 light. A tree is lit as a column first and facet by facet
@@ -50,6 +51,18 @@ float toneAt(vec3 fromAxis, vec3 n) {
 	vec2 radial = normalize(fromAxis.xz + vec2(1e-4));
 	float side = dot(radial, normalize(uSun.xz + vec2(1e-4)));
 	return smoothstep(0.08, 0.92, 0.5 + 0.5 * clamp(0.75 * side + 0.45 * dot(n, uSun), -1.0, 1.0));
+}
+
+// A limb with a squirrel on it bows: nothing at the trunk, most at the tip. limb = which limb a
+// vertex rides on (number + 1, 0 = none) and how far out along it.
+float bendOf(vec2 limb) {
+	if (limb.x < 0.5) return 0.0;
+	float down = 0.0;
+	for (int i = 0; i < 6; i++) {
+		vec3 b = uBends[i];
+		if (abs(b.x - modelMatrix[3].x) < 0.02 && abs(b.y - limb.x) < 0.5) down += b.z;
+	}
+	return down * limb.y * limb.y;
 }
 
 // A tall thing is a stick in the ground: pushed by the wind it bends more the higher up you go.
@@ -125,11 +138,13 @@ in vec3 normal;
 in vec3 light;
 in vec3 dark;
 in float id;
+in vec2 limb;
 out vec3 vWorld;
 flat out vec3 vColor;
 flat out vec2 vIdTone;
 void main() {
 	vec4 world = modelMatrix * vec4(sway(position), 1.0);
+	world.y -= bendOf(limb);
 	vec3 n = normalize(mat3(modelMatrix) * normal);
 	float tone = toneAt(world.xyz - modelMatrix[3].xyz, n);
 	vWorld = world.xyz;
@@ -178,6 +193,7 @@ in vec2 iRandom;
 in vec3 iLight;
 in vec3 iDark;
 in vec2 iStyle;          // alpha, looseness
+in vec2 iLimb;
 uniform vec2 uViewport;
 uniform vec2 uNearFar;
 uniform sampler2D uDepth;
@@ -198,6 +214,7 @@ void main() {
 	vec3 n = normalize(mat3(modelMatrix) * iNormal);
 	vec3 t = normalize(mat3(modelMatrix) * iTangent);
 	vec3 anchor = (modelMatrix * vec4(sway(iPosition), 1.0)).xyz;
+	anchor.y -= bendOf(iLimb);
 	vec3 lifted = anchor + n * 0.03 * iSize.x;
 	vec4 centre = viewProj * vec4(lifted, 1.0);
 	vec3 ndc = centre.xyz / centre.w;

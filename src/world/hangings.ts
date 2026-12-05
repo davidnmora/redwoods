@@ -21,6 +21,8 @@ export interface HangingsContext {
 	camera: THREE.PerspectiveCamera;
 	/** Send the squirrel to a spot (same as a tap). */
 	goTo(x: number, y: number): void;
+	/** How far a limb is bowed at a point along it just now, so what hangs from it goes with it. */
+	sagAt?(perch: number, x: number): number;
 }
 
 export interface HangingsFrame {
@@ -30,6 +32,8 @@ export interface HangingsFrame {
 	/** CSS pixels of the view. */
 	width: number;
 	height: number;
+	/** 0 close in .. 1 zoomed right out to the whole forest (eased). */
+	overview: number;
 }
 
 export interface HangingsResult {
@@ -58,6 +62,12 @@ const FOG_TO = 4;
 const CROWN_TOP = 12; // nothing hangs in the top of the tree
 const SPACING = 4.5;
 const TEXT_W = 330;
+// zoomed out: cards keep a floor on screen, and grow under the pointer
+const OV_FROM = 0.3; // below this, focus is decided as close in; above OV_TO, nothing is focused
+const OV_TO = 0.5;
+const FLOOR_W = 34; // px: the least a card is wide on screen when zoomed out
+const FLOOR_SHORT = 22;
+const PEEK_W = 150; // px: how wide a hovered card gets (see hangings.css)
 
 // --- placement -----------------------------------------------------------------------------------
 function hash(s: string): number {
@@ -148,6 +158,12 @@ interface Hung {
 	live: boolean;
 	faint: boolean;
 	focused: boolean;
+	/** Zoomed-out styling is on, which side the title keeps to, and whether the card grows upwards. */
+	ov: boolean;
+	edge: number;
+	up: boolean;
+	/** 1 / on-screen scale, as last written for the hover size. */
+	k: number;
 	textLive: boolean;
 	textOn: boolean;
 	side: 'left' | 'right' | 'below';
@@ -234,10 +250,15 @@ export function createHangings(ctx: HangingsContext): Hangings {
 				el('div', 'knot', sway);
 				const card = el('div', 'card', sway);
 				card.style.cssText = `left:${-size.w / 2}px;top:${stringPx}px;width:${size.w}px;height:${size.h}px`;
+				card.style.setProperty('--cw', String(size.w));
 				card.tabIndex = 0;
 				card.setAttribute('role', 'button');
 				card.setAttribute('aria-label', item.title);
 				picture(item, size.w, size.h, card);
+				// its title, shown beside the card when it is hovered or focused zoomed out
+				const peek = el('span', 'peek', card);
+				peek.textContent = item.title;
+				peek.setAttribute('aria-hidden', 'true');
 
 				// more pictures, hung smaller to the side the words are not on
 				const extras = item.media.filter((m) => (m.type === 'image' || m.type === 'gif') && m !== pictureOf(item));
@@ -273,6 +294,10 @@ export function createHangings(ctx: HangingsContext): Hangings {
 					live: false,
 					faint: false,
 					focused: false,
+					ov: false,
+					edge: 0,
+					up: false,
+					k: -1,
 					textLive: false,
 					textOn: false,
 					side: 'right',
@@ -396,7 +421,10 @@ export function createHangings(ctx: HangingsContext): Hangings {
 			else if (current === asked && d > LEAVE) asked = null;
 		}
 		let next = current;
-		if (current) {
+		const ovw = frame.overview;
+		if (ovw > OV_TO) next = null; // zoomed out: nothing is "with" the squirrel
+		else if (ovw >= OV_FROM) next = current; // mid-zoom: leave things as they are
+		else if (current) {
 			const d = Math.hypot(sq.x - current.spot.x, sq.y - (current.spot.y - current.spot.string));
 			if (d > LEAVE) next = near;
 			else if (near && near !== current && (near === asked || (current !== asked && nearD < d))) next = near;
@@ -412,24 +440,34 @@ export function createHangings(ctx: HangingsContext): Hangings {
 
 		const target = current ? 1 : 0;
 		quiet += (target - quiet) * (1 - Math.exp(-dt * 3));
+		const ovk = Math.max(0, Math.min(1, (ovw - 0.05) / 0.55));
+		const ovBlend = ovk * ovk * (3 - 2 * ovk); // the floor under the card size, eased in with the zoom
+		const hush = Math.max(0, Math.min(1, (ovw - OV_FROM) / (OV_TO - OV_FROM)));
+		const quietNow = quiet * (1 - hush);
+		const ovMode = ovw > OV_TO;
 		const mobile = width < 560;
 		const k = 1 - Math.exp(-dt * 6);
 
 		for (const h of hung) {
 			// project the string's top and a point one unit above it
-			v.set(h.spot.x, h.spot.y, h.spot.z).project(camera);
+			const sag = ctx.sagAt ? ctx.sagAt(h.spot.perch, h.spot.x) : 0;
+			v.set(h.spot.x, h.spot.y - sag, h.spot.z).project(camera);
 			const px = (v.x * 0.5 + 0.5) * width;
 			const py = (-v.y * 0.5 + 0.5) * height;
 			const behind = v.z > 1;
 			const y0 = v.y;
-			v.set(h.spot.x, h.spot.y + 1, h.spot.z).project(camera);
+			v.set(h.spot.x, h.spot.y - sag + 1, h.spot.z).project(camera);
 			const ppu = Math.abs(v.y - y0) * 0.5 * height;
 
 			const target = h.focused ? 1 : 0;
 			h.a += (target - h.a) * k;
 			if (Math.abs(h.a - target) < 0.002) h.a = target;
 			const grow = 1 + (GROW - 1) * h.a * h.a * (3 - 2 * h.a);
-			const s = (ppu / PX) * grow;
+			let s = (ppu / PX) * grow;
+			if (ovBlend > 0) {
+				const floor = (h.item.kind === 'short' ? FLOOR_SHORT : FLOOR_W) / h.w;
+				if (floor > s) s += (floor - s) * ovBlend;
+			}
 
 			// on screen, or nearly? The card hangs below its anchor; the words are beside it.
 			const reach = (h.stringPx + h.h + h.w) * s;
@@ -456,10 +494,35 @@ export function createHangings(ctx: HangingsContext): Hangings {
 			// fog at the top of the forest, and the quiet while something is in focus
 			const f = Math.max(0, Math.min(1, (h.spot.y - fogFrom) / (fogTo - fogFrom)));
 			const fog = 1 - f * f * (3 - 2 * f);
-			const opacity = fog * (1 - (1 - DIM) * quiet * (1 - h.a));
+			const opacity = fog * (1 - (1 - DIM) * quietNow * (1 - h.a));
 			if (Math.abs(opacity - h.opacity) > 0.004) {
 				h.opacity = opacity;
 				h.root.style.opacity = opacity.toFixed(3);
+			}
+			// zoomed out: hover and keyboard focus grow the card in CSS; script only says how big a pixel is
+			if (ovMode !== h.ov) {
+				h.ov = ovMode;
+				h.root.classList.toggle('ov', ovMode);
+			}
+			if (ovMode || ovw > 0.05) {
+				const k = 1 / s;
+				if (Math.abs(k - h.k) > h.k * 0.01) {
+					h.k = k;
+					h.root.style.setProperty('--k', k.toFixed(4));
+				}
+			}
+			if (ovMode) {
+				const edge = px < PEEK_W ? -1 : px > width - PEEK_W ? 1 : 0;
+				if (edge !== h.edge) {
+					h.edge = edge;
+					h.root.classList.toggle('el', edge < 0);
+					h.root.classList.toggle('er', edge > 0);
+				}
+				const low = py + h.stringPx * s + h.h * Math.max(s, PEEK_W / h.w) > height - 30;
+				if (low !== h.up) {
+					h.up = low;
+					h.root.classList.toggle('up', low);
+				}
 			}
 			const faint = fog < 0.15;
 			if (faint !== h.faint) {
@@ -541,7 +604,7 @@ export function createHangings(ctx: HangingsContext): Hangings {
 		}
 
 		result.focus = current ? { id: current.item.id, x: current.cx, y: current.cy } : null;
-		result.quiet = quiet;
+		result.quiet = quietNow;
 		return result;
 	}
 

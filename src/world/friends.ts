@@ -10,6 +10,7 @@ import { createSquirrelRig, squirrelParams } from '../fauna/squirrel';
 import type { Painter, Stage } from '../paint/painter';
 import { resolve } from '../params/schema';
 import { arrived, autopilot, type Goal } from './autopilot';
+import type { Bends } from './bends';
 import { nearestTrunk, type Climbable } from './climb';
 import type { Hangings } from './hangings';
 import { createSquirrelState, step, type Input, type MotionParams, type SquirrelState } from './motion';
@@ -56,6 +57,7 @@ export interface FriendsContext {
 	hangings: Hangings;
 	camera: THREE.PerspectiveCamera;
 	motion: MotionParams;
+	bends: Bends;
 	/** Where you start, to pick each friend's nearest piece. */
 	start: { x: number; y: number };
 }
@@ -210,7 +212,8 @@ export function createFriends(ctx: FriendsContext) {
 				const perch = world.perches[s.hold.perch];
 				slope = Math.atan2(perch.yAt(s.x + 0.4) - perch.yAt(s.x - 0.4), 0.8);
 			}
-			poseFigure(f.figure, s, ctx.motion, slope, dt);
+			const sag = s.hold.kind === 'perch' ? ctx.bends.sagAt(s.hold.perch, s.x) : 0;
+			poseFigure(f.figure, s, ctx.motion, slope, dt, sag);
 		}
 	}
 
@@ -231,5 +234,9 @@ export function createFriends(ctx: FriendsContext) {
 		}
 	}
 
-	return { step: step_, draw, count: friends.length, states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state, figure: f.figure })) };
+	return {
+		step: step_,
+		draw,
+		count: friends.length,
+		squirrels: () => friends.map((f) => f.state), states: () => friends.map((f) => ({ name: f.name, at: f.at, mode: f.mode, state: f.state, figure: f.figure })) };
 }

@@ -177,3 +177,60 @@
 	color: #5a5d63;
 	margin-top: 0.35em;
 }
+
+/* --- zoomed out ------------------------------------------------------------------------------
+   Cards stay on the trees, scaled up to a floor by script. Under the pointer (or with the keyboard
+   on them) a card grows to about PEEK_W screen pixels and its title shows beside it. This is all
+   CSS on the card itself, which only ever grows, so the pointer never ends up outside it.
+   --k is one screen pixel in design pixels (set by script), --cw the card's design width. */
+.hang .peek { display: none; }
+.hang.ov .card {
+	--grow: max(1, calc(150 * var(--k, 1) / var(--cw, 200)));
+	transform-origin: 50% 0;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hang.ov.el .card { transform-origin: 0 0; }
+.hang.ov.er .card { transform-origin: 100% 0; }
+.hang.ov.up .card { transform-origin: 50% 100%; }
+.hang.ov.up.el .card { transform-origin: 0 100%; }
+.hang.ov.up.er .card { transform-origin: 100% 100%; }
+.hang.ov .peek {
+	display: block;
+	position: absolute;
+	top: calc(100% + 0.6em);
+	left: 50%;
+	width: max-content;
+	max-width: 13em;
+	/* a constant 13 screen pixels whatever the scales above it are */
+	font: italic calc(13px * min(var(--k, 1), var(--cw, 200) / 150)) / 1.25 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	text-align: center;
+	color: #3d4046;
+	text-shadow: 0 0 0.25em #f3f0ea, 0 0 0.5em #f3f0ea, 0 0 0.8em #f3f0ea, 0 0 1.2em #f3f0ea;
+	pointer-events: none;
+	opacity: 0;
+	transform: translateX(-50%);
+	transition: opacity 0.15s ease;
+}
+.hang.ov.up .peek { top: auto; bottom: calc(100% + 0.6em); }
+.hang.ov.el .peek { left: 0; text-align: left; transform: none; }
+.hang.ov.er .peek { left: auto; right: 0; text-align: right; transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+	.hang.ov:hover { z-index: 5; }
+	.hang.ov .card:hover {
+		transform: scale(var(--grow));
+		box-shadow: 0 8px 18px -6px rgba(60, 62, 70, 0.45);
+	}
+	.hang.ov .card:hover .peek { opacity: 1; transition-delay: 0.12s; }
+}
+.hang.ov:focus-within { z-index: 5; }
+.hang.ov .card:focus-visible {
+	transform: scale(var(--grow));
+	box-shadow: 0 8px 18px -6px rgba(60, 62, 70, 0.45);
+}
+.hang.ov .card:focus-visible .peek { opacity: 1; transition-delay: 0.12s; }
+.hang.ov .card:focus-visible { outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.hang.ov .card, .hang.ov .peek { transition: none; }
+}

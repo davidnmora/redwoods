@@ -65,12 +65,20 @@ export function autopilot(s: SquirrelState, goal: Goal, world: Climbable): Input
 		}
 		case 'perch': {
 			const perch = world.perches[s.hold.perch];
-			const farVertically = Math.abs(dy) > 5 && Math.abs(dx) < 12;
+			// Change height at the trunk, not in the air: go back to it if this tree has another
+			// limb on the side we are heading that is a good deal nearer the height we want.
+			// (Judged by the limbs, not by how far off the goal is, or it dithers at the threshold.)
+			let nearest = Infinity;
+			for (const other of world.perches) {
+				if (other.tree === perch.tree && other.dir === toward) nearest = Math.min(nearest, Math.abs(other.rootY - goal.y));
+			}
+			const farVertically = nearest + 2.5 < Math.abs(perch.rootY - goal.y);
 			if (farVertically) {
 				input.x = -perch.dir; // back to the trunk to change height
 			} else {
 				input.x = toward;
-				if (toward === perch.dir && Math.abs(perch.tipX - s.x) < 1.4 && Math.abs(dx) > 2.5) input.jump = true;
+				// (a limb that touches the next tree's is walked across, not jumped from)
+				if (toward === perch.dir && perch.bridge < 0 && Math.abs(perch.tipX - s.x) < 1.4 && Math.abs(dx) > 2.5) input.jump = true;
 			}
 			break;
 		}

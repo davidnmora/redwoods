@@ -11,14 +11,13 @@
 			#stage { position: fixed; inset: 0; }
 			#hangings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.5s ease; }
 			#wayfinding { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-			body.overview #hangings { opacity: 0; }
-			body.overview #hangings * { pointer-events: none !important; }
 			.friend-name {
 				position: absolute; left: 0; top: 0; display: none; white-space: nowrap;
 				font: italic 13px/1.2 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; color: #4a4d53;
 				text-shadow: 0 0 5px #f3f0ea, 0 0 10px #f3f0ea, 0 0 16px #f3f0ea;
 			}
 			.friend-name.live { display: block; }
+			body.overview .friend-name { display: none; }
 			a.friend-name { pointer-events: auto; text-decoration: underline; text-decoration-color: #a9abb0; text-underline-offset: 3px; }
 			#welcome {
 				position: fixed; inset: 0 0 auto 0; padding: clamp(28px, 9vh, 96px) 24px 0;

@@ -42,7 +42,7 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
 
 | Topic | Decision |
 | --- | --- |
-| Stack | Vite + TypeScript + Three.js. No UI framework. Tweakpane for dev panels. |
+| Stack | Vite + TypeScript + Three.js. No UI framework for the world (reviewed 2026-12-05: still right; the DOM layer is a handful of small modules writing transforms). The content authoring tool, when built, may be Svelte, as its own dev-only page. Tweakpane for dev panels. |
 | Three.js | Plumbing only (scene graph, math, instancing, render targets). Shaders and passes are ours. |
 | Look | Watercolor wash + pencil outline, after Wild's tree, moving toward its own palette (fog greys, bark reds, deep greens). |
 | World shape | Mostly side-on. The squirrel moves on a climbable graph: trunks, branches, and jump edges between neighbouring trees. Up means climb. |
@@ -98,6 +98,13 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       over it, it lifts and swings to the next place; the four step at their own moments, and a
       paw stays flat to the limb or bark whatever its leg is doing.
       Next: legs are one stretchy bone (no elbow or knee); the far-side legs are hidden in a climb.
+- [x] Limbs that touch (`ExtraLimb` in the tree generator, `bridge` in `src/world/climb.ts`): a few
+      limbs reach right across to a neighbour's and can be walked over; most stop short and
+      must be jumped from. There is always one across the open ground between two families.
+- [x] Limbs bend (`src/world/bends.ts`, `bendOf` in the shaders): a limb bows under a squirrel
+      (most at the tip), dips when landed on, and kicks and rings when sprung off, settling in
+      under a second. Everything growing on the limb bows with it.
+      Cards hanging from a bowed limb go down and up with it.
 - [~] Squirrel movement (`src/world/motion.ts`): scurry, climb, whisk round a trunk,
       crouch-and-spring jump with variable height, catch limbs and trunks. Tune at `/lab/motion/`
       or `/?tune`. Next: trajectory traces and A/B presets in the lab; a wobble at the tip of a
@@ -129,7 +136,9 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       the neighbouring groves, a whole-forest button; chevrons only on phones) and a zoomed-out
       view of the whole forest (scroll, pinch, the button; Escape or a tap comes back) with a
       label over every grove and tree, each a button that sends the squirrel there.
-      Next: long tree titles are cut short in the crowded grove; pinch untested on real devices.
+      Zoomed out, the cards stay on the trees (hover grows one and names it, a click goes to
+      it), the keys still move the squirrel, and one button at the bottom right goes out and back.
+      Next: cards crowd in the middle of the zoomed-out view; pinch untested on real devices.
 - [x] First landing (plain URL only): the view starts above the trees, tips at mid-screen, and
       drifts down; the words come in beat by beat ("we apologize:" / "the entity believing
       itself to be david" / "can no longer be found." / "here's a squirrel instead."); the
@@ -165,6 +174,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: Feet plant individually; limbs bridge between some trees and bend under the squirrels; zoomed-out view keeps the cards.
 - 2026-12-05: The squirrel is a jointed figure with real gaits; movement lab added.
 - 2026-12-05: Wayfinding (place bar, zoom out with labels), new opening words and first-landing hints, readable item addresses.
 - 2026-12-05: Collaborators tagged and turned into companion squirrels.
