@@ -19,7 +19,7 @@
 
 - Ids are lowercase-dashed, unique across the whole file (groves, trees and items), and stable: they become URLs.
 - Blurbs are at most two short sentences, in your own words. Leave a blurb empty rather than invent anything.
-- The YouTube grove holds every video and short exactly once (ids look like `yt-<youtubeid>`).
+- The YouTube grove holds every video and short exactly once (ids are short readable slugs, e.g. `nostalgia-chords`: they become the page address, `#nostalgia-chords`).
 - Every `near` and `related` reference must exist, and local `/media/` files must be copied in by hand.
 - Keep original image files; do not re-encode. Anything over 3 MB deserves a second look.
 

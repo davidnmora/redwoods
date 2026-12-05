@@ -9,7 +9,10 @@
 		<style>
 			html, body { margin: 0; height: 100%; background: #f3f0ea; overflow: hidden; }
 			#stage { position: fixed; inset: 0; }
-			#hangings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+			#hangings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.5s ease; }
+			#wayfinding { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+			body.overview #hangings { opacity: 0; }
+			body.overview #hangings * { pointer-events: none !important; }
 			.friend-name {
 				position: absolute; left: 0; top: 0; display: none; white-space: nowrap;
 				font: italic 13px/1.2 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; color: #4a4d53;
@@ -35,6 +38,7 @@
 	<body>
 		<div id="stage"></div>
 		<div id="hangings"></div>
+		<div id="wayfinding"></div>
 		<div id="welcome"></div>
 		<script type="module" src="/src/main.ts"></script>
 	</body>

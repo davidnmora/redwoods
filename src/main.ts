@@ -19,6 +19,7 @@ import { arrived, autopilot, type Goal } from './world/autopilot';
 import { buildClimbable, type PlacedTree } from './world/climb';
 import { createFriends } from './world/friends';
 import { createHangings } from './world/hangings';
+import { createWayfinding, type WayGrove } from './world/wayfinding';
 import { createSquirrelState, motionParams, step, type Input } from './world/motion';
 import { createPose, poseSquirrel } from './world/pose';
 
@@ -35,6 +36,7 @@ const random = createRandom(11);
 // --- the grove: every tree of every grove in one shallow band, families standing close --------
 const placed: PlacedTree[] = [];
 const trunkOfTree = new Map<string, number>();
+const wayGroves: WayGrove[] = [];
 let cursor = 0;
 let tallest = 0;
 forest.groves.forEach((grove, g) => {
@@ -43,6 +45,8 @@ forest.groves.forEach((grove, g) => {
 	const n = grove.trees.length;
 	const spread = 4.6;
 	const centre = cursor + ((n - 1) * spread) / 2;
+	const wayGrove: WayGrove = { id: grove.id, title: grove.title, trees: [] };
+	wayGroves.push(wayGrove);
 	grove.trees.forEach((content, t) => {
 		trunkOfTree.set(content.id, placed.length);
 		const height = random.range(57, 66);
@@ -67,12 +71,15 @@ forest.groves.forEach((grove, g) => {
 		tree.setRotationY(away);
 		stage.add(tree);
 		placed.push({ skeleton: data.skeleton, x, z, rotation: away });
+		wayGrove.trees.push({ id: content.id, title: content.title, x, z, height });
 		tallest = Math.max(tallest, height);
 	});
 	cursor += (n - 1) * spread + 17; // open ground between families
 });
 const middle = (placed[0].x + placed[placed.length - 1].x) / 2;
-// More forest behind, out of reach, fading into the haze.
+// More forest behind, out of reach, fading into the haze. (Hidden in the zoomed-out view, where
+// only the trees that stand for something should be read.)
+const backdrop: ReturnType<Painter['createPainted']>[] = [];
 for (let i = 0; i < 14; i++) {
 	const data = createRedwood(
 		resolve(redwoodParams, { seed: 300 + i, height: random.range(52, 72), fibres: 160, plates: 30, needles: 500, stubs: 2 })
@@ -81,6 +88,7 @@ for (let i = 0; i < 14; i++) {
 	tree.setPosition(placed[0].x - 40 + (i / 13) * (cursor + 70) + random.range(-6, 6), 0, random.range(-110, -26));
 	tree.setRotationY(random() * 6.28);
 	stage.add(tree);
+	backdrop.push(tree);
 }
 const world = buildClimbable(placed);
 
@@ -143,6 +151,7 @@ addEventListener('keydown', (e) => {
 	if (!key || e.metaKey || e.ctrlKey || e.altKey) return;
 	e.preventDefault();
 	keys.add(key);
+	if (overviewOn) setOverview(false);
 	goal = null;
 	following = true;
 	wake();
@@ -152,6 +161,9 @@ addEventListener('keyup', (e) => {
 	if (key) keys.delete(key);
 });
 addEventListener('blur', () => keys.clear());
+addEventListener('keydown', (e) => {
+	if (e.key === 'Escape' && overviewOn) setOverview(false);
+});
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 900);
 const focus = new THREE.Vector2(squirrel.x, squirrel.y + 3);
@@ -159,19 +171,61 @@ let following = true; // the view follows the squirrel, unless it has been dragg
 let viewHeight = 18;
 const unitsPerPixel = () => viewHeight / innerHeight;
 
+// Zoomed right out, the whole forest is in frame, with its names. A pinch or a scroll (or the
+// button) goes out; the other way, a tap on a tree, or any key that moves the squirrel, comes back.
+let overviewOn = false;
+let overview = 0; // eased 0..1
+const setOverview = (on: boolean) => {
+	if (on) wake();
+	overviewOn = on;
+	document.body.classList.toggle('overview', on);
+};
+let wheel = 0;
+let wheelAt = 0;
+addEventListener(
+	'wheel',
+	(e) => {
+		e.preventDefault();
+		if (e.timeStamp - wheelAt > 400) wheel = 0;
+		wheelAt = e.timeStamp;
+		wheel += e.deltaY * (e.ctrlKey ? 4 : 1); // ctrl+wheel is a trackpad pinch: small numbers
+		if (wheel > 90 && !overviewOn) setOverview(true);
+		if (wheel < -90 && overviewOn) setOverview(false);
+		if (Math.abs(wheel) > 90) wheel = 0;
+	},
+	{ passive: false }
+);
+const fingers = new Map<number, { x: number; y: number }>();
+let pinch = 0;
+
 let drag: { id: number; x: number; y: number; moved: number } | null = null;
 painter.canvas.addEventListener('pointerdown', (e) => {
+	fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+	if (fingers.size === 2) {
+		const [a, b] = [...fingers.values()];
+		pinch = Math.hypot(a.x - b.x, a.y - b.y);
+		drag = null;
+		return;
+	}
 	drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
 	painter.canvas.setPointerCapture(e.pointerId);
 });
 painter.canvas.addEventListener('pointermove', (e) => {
+	if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+	if (fingers.size === 2 && pinch > 0) {
+		const [a, b] = [...fingers.values()];
+		const spread = Math.hypot(a.x - b.x, a.y - b.y);
+		if (spread < pinch * 0.75 && !overviewOn) setOverview(true);
+		if (spread > pinch * 1.3 && overviewOn) setOverview(false);
+		return;
+	}
 	if (!drag || drag.id !== e.pointerId) return;
 	const dx = e.clientX - drag.x;
 	const dy = e.clientY - drag.y;
 	drag.x = e.clientX;
 	drag.y = e.clientY;
 	drag.moved += Math.abs(dx) + Math.abs(dy);
-	if (drag.moved < 6) return;
+	if (drag.moved < 6 || overviewOn) return;
 	wake();
 	following = false;
 	focus.x -= dx * unitsPerPixel();
@@ -181,8 +235,11 @@ painter.canvas.addEventListener('pointermove', (e) => {
 	setGoal(focus.x, focus.y);
 });
 const release = (e: PointerEvent) => {
+	fingers.delete(e.pointerId);
+	if (fingers.size < 2) pinch = 0;
 	if (!drag || drag.id !== e.pointerId) return;
 	if (drag.moved < 6) {
+		if (overviewOn) setOverview(false);
 		// a tap: go there
 		wake();
 		const u = unitsPerPixel();
@@ -229,6 +286,24 @@ const friends = createFriends({
 	motion,
 	start: { x: squirrel.x, y: squirrel.y }
 });
+
+// --- finding your way: where you are, the neighbouring groves, the zoomed-out names -----------
+const wayfinding = createWayfinding({
+	host: document.getElementById('wayfinding') as HTMLElement,
+	groves: wayGroves,
+	camera,
+	goTo: (x, y) => {
+		wake();
+		setGoal(x, y);
+		following = true;
+	},
+	setOverview
+});
+const forestLeft = placed[0].x - 18;
+const forestRight = placed[placed.length - 1].x + 18;
+const hazeClose = look.haze;
+const ceilingClose = look.mist;
+const sheetsClose = look.sheets;
 
 // --- the frame -------------------------------------------------------------------------------
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,9 +356,16 @@ function frame(t: number) {
 	// travels fast. Before the first touch it sits higher, leaving the mist room for the words.
 	const speed = Math.hypot(squirrel.vx, squirrel.vy);
 	const aspect = innerWidth / innerHeight;
-	const wanted = Math.max(18 + Math.min(8, speed * 0.4), 13 / aspect);
-	viewHeight += (wanted - viewHeight) * Math.min(1, dt * 1.6);
-	if (following && !drag) {
+	const close = Math.max(18 + Math.min(8, speed * 0.4), 13 / aspect);
+	// zoomed out: every tree in frame, with room above for the names
+	const whole = Math.max(tallest + 22, (forestRight - forestLeft) / aspect);
+	overview += ((overviewOn ? 1 : 0) - overview) * Math.min(1, dt * 3);
+	const wanted = close * Math.pow(whole / close, overview); // even steps of zoom, not of height
+	viewHeight += (wanted - viewHeight) * Math.min(1, dt * (overviewOn || overview > 0.02 ? 5 : 1.6));
+	if (overviewOn) {
+		focus.x += ((forestLeft + forestRight) / 2 - focus.x) * Math.min(1, dt * 3);
+		focus.y += (tallest * 0.5 + 6 - focus.y) * Math.min(1, dt * 3);
+	} else if (following && !drag) {
 		const lift = touched ? 1.5 : viewHeight * 0.16;
 		// At a hanging thing, the view settles between it and the squirrel.
 		const fx = framing ? (squirrel.x + framing.x) / 2 : squirrel.x + squirrel.vx * 0.28;
@@ -304,11 +386,30 @@ function frame(t: number) {
 	// and begins where that ceiling is on screen.
 	look.mistHeight = tallest;
 	look.veilFrom = Math.min(1.1, Math.max(0.05, 0.5 + (tallest - 6 - focus.y) / viewHeight));
+	// From far off the fog would swallow everything: it lifts as the view pulls back, and the
+	// haze is kept to what it was close in.
+	look.haze = hazeClose * Math.min(1, 34 / distance);
+	look.mist = ceilingClose * (1 - 0.8 * overview);
+	look.sheets = sheetsClose * (1 - 0.7 * overview);
+	look.veil = 0.2 * (1 - overview);
+	const showBackdrop = overview < 0.35;
+	if (backdrop[0].wash.visible !== showBackdrop) {
+		for (const tree of backdrop) for (const part of tree.parts) part.visible = showBackdrop;
+	}
 
 	const hung = hangings.update({ squirrel, time, dt, width: innerWidth, height: innerHeight });
 	framing = hung.focus;
 	focusId = hung.focus?.id ?? null;
 	friends.draw(innerWidth, innerHeight);
+	wayfinding.update({
+		squirrelX: squirrel.x,
+		squirrelY: squirrel.y,
+		overview,
+		overviewOn,
+		awake: touched,
+		width: innerWidth,
+		height: innerHeight
+	});
 	quiet += (hung.quiet - quiet) * Math.min(1, dt * 3);
 	look.wash = 1 - 0.45 * quiet;
 	look.outline = 0.9 - 0.5 * quiet;
@@ -335,7 +436,7 @@ if (welcome) {
 }
 
 // for poking at from the console and from tests
-Object.assign(window, { __squirrel: squirrel, __world: world, __friends: friends });
+Object.assign(window, { __squirrel: squirrel, __world: world, __friends: friends, __overview: setOverview });
 
 // `/?tune` puts the sliders over the real thing: movement and look change as you play.
 if (new URLSearchParams(location.search).has('tune')) {

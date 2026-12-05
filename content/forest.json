@@ -68,7 +68,7 @@
 					"blurb": "work with the dataviz firm.",
 					"items": [
 						{
-							"id": "love-songs-pudding",
+							"id": "love-songs",
 							"kind": "article",
 							"title": "love songs in pop music",
 							"blurb": "an interactive, data-driven essay on love songs in pop music, published with The Pudding.",
@@ -86,7 +86,7 @@
 							"media": []
 						},
 						{
-							"id": "launching-the-pudding-tiktok",
+							"id": "pudding-tiktok",
 							"kind": "project",
 							"title": "I launched the most popular dataviz TikTok account",
 							"blurb": "I coded, animated, & edited The Pudding's first 5 TikTok videos, taking the dataviz firm from 0 to over 120,000 views in a few weeks. I used a custom-built 3D map animation tool -- and several hundred red Solo cups.",
@@ -112,7 +112,7 @@
 					"blurb": "investigations and explorations told through visualization.",
 					"items": [
 						{
-							"id": "cori-interactive-article",
+							"id": "cori-article",
 							"kind": "article",
 							"title": "An interactive, data-driven exploration of COVID & Rural economics",
 							"blurb": "How did the onset of COVID impact rural economics? As lead software engineer & designer at the Center on Rural Innovation, I wrote, designed, & coded this interactive piece of 3D maps, images, & data visualization.",
@@ -131,7 +131,7 @@
 							]
 						},
 						{
-							"id": "stanford-daily-data-journalism",
+							"id": "stanford-daily",
 							"kind": "project",
 							"title": "Stanford Daily Data Visualizations",
 							"blurb": "As a founding member of the newspaper's dataviz team, I helped lead an investigative article into Stanford's sexual assault judicial process. I prototyped visualizations from guided walk-throughs to timelines to flow-charts.",
@@ -168,7 +168,7 @@
 					"blurb": "",
 					"items": [
 						{
-							"id": "yt-pagllj1sr50",
+							"id": "meat-olympics",
 							"kind": "video",
 							"title": "meat industry olympics",
 							"blurb": "",
@@ -196,7 +196,7 @@
 							}
 						},
 						{
-							"id": "yt-jm8r54minn4",
+							"id": "edward-tufte",
 							"kind": "video",
 							"title": "edward tufte",
 							"blurb": "",
@@ -224,7 +224,7 @@
 							}
 						},
 						{
-							"id": "yt-dciqgpnn014",
+							"id": "population-mountains",
 							"kind": "video",
 							"title": "population mountains",
 							"blurb": "",
@@ -252,7 +252,7 @@
 							}
 						},
 						{
-							"id": "yt-uzrcbl7x6sy",
+							"id": "size-of-texas",
 							"kind": "short",
 							"title": "true size of texas #maps #texas #geography",
 							"blurb": "",
@@ -286,7 +286,7 @@
 					"blurb": "",
 					"items": [
 						{
-							"id": "yt-xuaysx7kzeu",
+							"id": "mrbeast-origin",
 							"kind": "video",
 							"title": "\"This can't end well\": MrBeast's Dark Origin Story",
 							"blurb": "",
@@ -317,7 +317,7 @@
 							}
 						},
 						{
-							"id": "yt-diksehx-vyu",
+							"id": "johnny-harris",
 							"kind": "video",
 							"title": "Why every Johnny Harris video goes viral",
 							"blurb": "",
@@ -345,7 +345,7 @@
 							}
 						},
 						{
-							"id": "yt-2zcwfrkofba",
+							"id": "vox-animators",
 							"kind": "short",
 							"title": "Proof Vox animators are genius #shorts",
 							"blurb": "",
@@ -372,7 +372,7 @@
 							}
 						},
 						{
-							"id": "yt-8zi4bnc4u4c",
+							"id": "casey-neistat",
 							"kind": "video",
 							"title": "Why Casey Neistat’s Story Formula is So Dangerous",
 							"blurb": "",
@@ -400,7 +400,7 @@
 							}
 						},
 						{
-							"id": "yt-lrvcz7yozko",
+							"id": "coffee-and-systems",
 							"kind": "video",
 							"title": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk",
 							"blurb": "",
@@ -438,7 +438,7 @@
 					"blurb": "",
 					"items": [
 						{
-							"id": "yt-knt97rrpllc",
+							"id": "billie-eilish",
 							"kind": "video",
 							"title": "The Music Theory Behind Billie Eilish’s Emotional Songs",
 							"blurb": "",
@@ -466,7 +466,7 @@
 							}
 						},
 						{
-							"id": "yt-wvn9-swvmjm",
+							"id": "ugly-notes",
 							"kind": "video",
 							"title": "The WEIRD Story of Ugly Notes in Pop Songs",
 							"blurb": "",
@@ -497,7 +497,7 @@
 							}
 						},
 						{
-							"id": "yt-2zgfclq3hp8",
+							"id": "nostalgia-chords",
 							"kind": "short",
 							"title": "Why these 3 chords create *Instant* nostalgia",
 							"blurb": "",
@@ -524,7 +524,7 @@
 							}
 						},
 						{
-							"id": "yt-6qxd7yv4pzg",
+							"id": "drivers-license",
 							"kind": "video",
 							"title": "why drivers license hits different, visualized",
 							"blurb": "",
@@ -554,12 +554,12 @@
 					]
 				},
 				{
-					"id": "it-turns-out-not-all-my-videos-fit-well-into-a-category",
+					"id": "uncategorized",
 					"title": "(it turns out not all my videos fit well into a category...)",
 					"blurb": "",
 					"items": [
 						{
-							"id": "yt-k7elvnw2frw",
+							"id": "nobody-got-hurt",
 							"kind": "video",
 							"title": "and nobody got hurt",
 							"blurb": "",
@@ -589,12 +589,12 @@
 					]
 				},
 				{
-					"id": "yt-more",
+					"id": "more-videos",
 					"title": "more videos",
 					"blurb": "",
 					"items": [
 						{
-							"id": "yt-de3dvj5azes",
+							"id": "information-hole",
 							"kind": "video",
 							"title": "The HOLE in our information (why I'm on youtube)",
 							"blurb": "",
@@ -622,7 +622,7 @@
 							}
 						},
 						{
-							"id": "yt-oiqwmknn9p8",
+							"id": "meat-olympics-chart",
 							"kind": "short",
 							"title": "meat industry olympics. chart: Nathan Yau on FlowingData",
 							"blurb": "",
@@ -649,7 +649,7 @@
 							}
 						},
 						{
-							"id": "yt-faf5ami5hcg",
+							"id": "olivia-rodrigo",
 							"kind": "short",
 							"title": "Olivia Rodrigo didn't WRITE drivers license",
 							"blurb": "",
@@ -676,7 +676,7 @@
 							}
 						},
 						{
-							"id": "yt-s3bd4cohzcs",
+							"id": "totally-fine",
 							"kind": "video",
 							"title": "this youtuber is *totally* doing fine",
 							"blurb": "",
@@ -704,7 +704,7 @@
 							}
 						},
 						{
-							"id": "yt-mmgsyomc1ni",
+							"id": "fighting-sexual-assault",
 							"kind": "video",
 							"title": "3 (refreshing) ways Men can fight Sexual Assault",
 							"blurb": "",
@@ -732,7 +732,7 @@
 							}
 						},
 						{
-							"id": "yt-ogmlsui4yj0",
+							"id": "first-coding-job",
 							"kind": "video",
 							"title": "4 HUGE mistakes to avoid in your first coding job",
 							"blurb": "",
@@ -760,7 +760,7 @@
 							}
 						},
 						{
-							"id": "yt-d1y9kvl13ho",
+							"id": "code-anxiety",
 							"kind": "video",
 							"title": "code anxiety",
 							"blurb": "",
@@ -788,7 +788,7 @@
 							}
 						},
 						{
-							"id": "yt-ldiroeohek0",
+							"id": "coding-degree",
 							"kind": "video",
 							"title": "my stanford coding degree is basically 1 idea",
 							"blurb": "",
@@ -816,7 +816,7 @@
 							}
 						},
 						{
-							"id": "yt-efikapj7kna",
+							"id": "what-matters",
 							"kind": "video",
 							"title": "Productivity is focusing on what matters",
 							"blurb": "",
@@ -844,7 +844,7 @@
 							}
 						},
 						{
-							"id": "yt-zjpxwva272k",
+							"id": "plants-and-goals",
 							"kind": "short",
 							"title": "Why plants don’t set goals — how to blossom creatively",
 							"blurb": "",
@@ -871,7 +871,7 @@
 							}
 						},
 						{
-							"id": "yt-1pqzhtfihem",
+							"id": "creatives-at-the-doctor",
 							"kind": "short",
 							"title": "If creatives went to the doctor",
 							"blurb": "",
@@ -915,7 +915,7 @@
 					"blurb": "mapping and data platforms.",
 					"items": [
 						{
-							"id": "geo-spatial-data-platform",
+							"id": "mapping-platform",
 							"kind": "tool",
 							"title": "A mapping and data storytelling platform",
 							"blurb": "As lead software engineer at the Center on Rural Innovation, I helped create a first-of-its-kind data and mapping platform to democratize economic data in rural America. I helped present it at the National Governor's Association conference, for the US Department of Health & Human Services, and at Mastercard's Global Summit for Inclusive Growth.",
@@ -934,7 +934,7 @@
 							]
 						},
 						{
-							"id": "periscopic-3d-map",
+							"id": "periscopic-maps",
 							"kind": "project",
 							"title": "Upgrading Periscopic's 3D Mapping capabilities",
 							"blurb": "As a contractor, I added the ability to create & animate 3D maps to the renowned dataviz firm's core data platform. My engineering work now powers advanced geo-spatial interactives.",
@@ -960,7 +960,7 @@
 					"blurb": "seeing how connected things change.",
 					"items": [
 						{
-							"id": "d3-dynamic-graph-package",
+							"id": "d3-graph",
 							"kind": "tool",
 							"title": "Graph Visualization package",
 							"blurb": "After conducting social-network analysis research at Stanford, I wanted to better understand and communicate change in dynamic networks. So I published a package: you can now visualize dynamic, evolving networks with a single line of code.",
@@ -979,7 +979,7 @@
 							]
 						},
 						{
-							"id": "positive-psychology-graph",
+							"id": "psychology-graph",
 							"kind": "tool",
 							"title": "Psychological Research Tool",
 							"blurb": "I worked with mental health professionals, researchers, and educators to build a tool showing the growth and connection between 19 highly influential researchers in Positive Psychology. It's an early, in-progress prototype built with web-scraping, SemanticScholar's API, and D3.",
@@ -1026,7 +1026,7 @@
 								}
 							],
 							"related": [
-								"yt-lrvcz7yozko"
+								"coffee-and-systems"
 							]
 						}
 					]
