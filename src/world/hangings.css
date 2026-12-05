@@ -170,3 +170,10 @@
 @media (prefers-reduced-motion: reduce) {
 	.hang .extra { transition: none; }
 }
+
+/* who it was made with */
+.hang-text .with {
+	font-style: italic;
+	color: #5a5d63;
+	margin-top: 0.35em;
+}

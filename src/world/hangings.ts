@@ -42,6 +42,8 @@ export interface HangingsResult {
 export interface Hangings {
 	/** Called once per frame, after the camera has been placed. */
 	update(frame: HangingsFrame): HangingsResult;
+	/** Where an item hangs: the point on its limb above it, and which limb that is. */
+	spot(itemId: string): { x: number; y: number; perch: number } | null;
 }
 
 // --- tuning ------------------------------------------------------------------------------------
@@ -304,6 +306,10 @@ export function createHangings(ctx: HangingsContext): Hangings {
 		el('p', 'kind', box).textContent = meta;
 		el('h2', undefined, box).textContent = h.item.title;
 		if (h.item.blurb) el('p', undefined, box).textContent = h.item.blurb;
+		const names = (h.item.with ?? [])
+			.map((id) => ctx.forest.people?.find((person) => person.id === id)?.name)
+			.filter(Boolean);
+		if (names.length > 0) el('p', 'with', box).textContent = `made with ${names.join(' & ')}`;
 		if (h.item.links.length > 0) {
 			const list = el('ul', 'links', box);
 			for (const link of h.item.links) {
@@ -515,5 +521,9 @@ export function createHangings(ctx: HangingsContext): Hangings {
 		return result;
 	}
 
-	return { update };
+	const spot = (itemId: string) => {
+		const h = hung.find((one) => one.item.id === itemId);
+		return h ? { x: h.spot.x, y: h.spot.y, perch: h.spot.perch } : null;
+	};
+	return { update, spot };
 }

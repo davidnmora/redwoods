@@ -116,6 +116,11 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
       the painting fades back. Tap a card to send the squirrel; `#item-id` deep links.
       Next: cards overlap in the crowded YouTube trees; unfocused cards are faint; untested by
       hand: deep link on load, tap-to-go, real touch.
+- [x] Collaborators (`people` and `with` in the content file; `src/world/friends.ts`): each tagged
+      person is a squirrel with its own coat and a name above it. It waits by the nearest piece it
+      helped make, follows you round that tree if you pass close, and catches you up at another
+      piece of theirs. Next: following is only as good as the greedy autopilot; a person's `url`
+      is stored but not shown; Eleanor Collier is listed but not yet tagged on anything.
 - [ ] The plain-HTML layer (no WebGL, reduced motion, search engines)
 - [ ] Authoring UI (dev-only): add, edit, move items and trees; saves to `content/`
 
@@ -145,5 +150,6 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - 2026-12-05: Plan agreed. Repo created. Phase 1 built: renderer, params, lab, content, opening view.
 - 2026-12-05: After first look: zoomed the opening right in, thick mist veil, first playable squirrel.
+- 2026-12-05: Collaborators tagged and turned into companion squirrels.
 - 2026-12-05: YouTube grove regrouped to the owner's own channel sections (4 trees + "more videos"). Cards swing only when the squirrel disturbs them; tree sway cut to a quarter.
 - 2026-12-05: Reference photos in. Bark reworked, families clustered, fog reshaped (ceiling + sheets, slow).

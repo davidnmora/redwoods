@@ -22,3 +22,11 @@
 - The YouTube grove holds every video and short exactly once (ids look like `yt-<youtubeid>`).
 - Every `near` and `related` reference must exist, and local `/media/` files must be copied in by hand.
 - Keep original image files; do not re-encode. Anything over 3 MB deserves a second look.
+
+## Collaborators
+
+`people` at the top of the file lists the people you made things with: `{ "id": "michelle-jia", "name": "Michelle Jia", "url": "optional link" }`.
+Tag a piece with `"with": ["michelle-jia"]` on the item. Each person who is tagged on at least one
+item becomes a squirrel in the forest: it waits by the nearest piece it is tagged on, follows you
+round that tree if you pass close, and catches up when you visit another piece of theirs. A person
+with no tagged items is kept in the list but does not appear.

@@ -17,6 +17,7 @@ import { resolve } from './params/schema';
 import { createRandom } from './util/random';
 import { arrived, autopilot, type Goal } from './world/autopilot';
 import { buildClimbable, type PlacedTree } from './world/climb';
+import { createFriends } from './world/friends';
 import { createHangings } from './world/hangings';
 import { createSquirrelState, motionParams, step, type Input } from './world/motion';
 import { createPose, poseSquirrel } from './world/pose';
@@ -214,6 +215,20 @@ const hangings = createHangings({
 });
 let quiet = 0;
 let framing: { x: number; y: number } | null = null;
+let focusId: string | null = null;
+
+// --- collaborators, as squirrels -----------------------------------------------------------------
+const friends = createFriends({
+	host: overlay,
+	forest,
+	world,
+	painter,
+	stage,
+	hangings,
+	camera,
+	motion,
+	start: { x: squirrel.x, y: squirrel.y }
+});
 
 // --- the frame -------------------------------------------------------------------------------
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,6 +274,7 @@ function frame(t: number) {
 			slope = Math.atan2(perch.yAt(squirrel.x + 0.4) - perch.yAt(squirrel.x - 0.4), 0.8);
 		}
 		poseSquirrel(pose, squirrel, motion, body, tail, model.rump, slope, STEP);
+		friends.step(squirrel, focusId, STEP);
 	}
 
 	// The view: close on the squirrel, a little ahead of where it is going, easing out when it
@@ -291,6 +307,8 @@ function frame(t: number) {
 
 	const hung = hangings.update({ squirrel, time, dt, width: innerWidth, height: innerHeight });
 	framing = hung.focus;
+	focusId = hung.focus?.id ?? null;
+	friends.draw(innerWidth, innerHeight);
 	quiet += (hung.quiet - quiet) * Math.min(1, dt * 3);
 	look.wash = 1 - 0.45 * quiet;
 	look.outline = 0.9 - 0.5 * quiet;
@@ -317,7 +335,7 @@ if (welcome) {
 }
 
 // for poking at from the console and from tests
-Object.assign(window, { __squirrel: squirrel, __world: world });
+Object.assign(window, { __squirrel: squirrel, __world: world, __friends: friends });
 
 // `/?tune` puts the sliders over the real thing: movement and look change as you play.
 if (new URLSearchParams(location.search).has('tune')) {

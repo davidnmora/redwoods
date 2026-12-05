@@ -25,6 +25,8 @@ export interface Item {
 	links: Link[];
 	media: Media[];
 	related?: string[];
+	/** Ids of the people (see `Forest.people`) this was made with. */
+	with?: string[];
 	meta?: { views?: string; duration?: string };
 }
 
@@ -51,9 +53,17 @@ export interface Intro {
 	links: Link[];
 }
 
+/** Someone David made things with. Each becomes a squirrel that keeps to their work. */
+export interface Person {
+	id: string;
+	name: string;
+	url?: string;
+}
+
 export interface Forest {
 	version: 1;
 	intro: Intro;
+	people?: Person[];
 	groves: Grove[];
 }
 
@@ -110,6 +120,8 @@ export function validateForest(data: unknown): ValidationResult {
 		else ids.set(id, path);
 	};
 	const related: [string, string][] = [];
+	const withs: [string, string][] = [];
+	const personIds = new Set<string>();
 	const groveIds = new Set<string>();
 	const nears: [string, string, unknown, string][] = [];
 
@@ -161,6 +173,11 @@ export function validateForest(data: unknown): ValidationResult {
 							} else if (!/^https:\/\//.test(m.src)) err(`${mp}.src`, 'must be /media/... or an https url');
 						});
 					}
+					if (it.with !== undefined) {
+						if (!Array.isArray(it.with) || it.with.some((r) => typeof r !== 'string'))
+							err(`${ip}.with`, 'must be an array of person ids');
+						else for (const r of it.with as string[]) withs.push([r, `${ip}.with`]);
+					}
 					if (it.related !== undefined) {
 						if (!Array.isArray(it.related) || it.related.some((r) => typeof r !== 'string'))
 							err(`${ip}.related`, 'must be an array of item ids');
@@ -182,6 +199,17 @@ export function validateForest(data: unknown): ValidationResult {
 		pairs.add(key);
 	}
 	for (const [ref, path] of related) if (!ids.has(ref)) err(path, `unknown item id "${ref}"`);
+	if (data.people !== undefined) {
+		if (!Array.isArray(data.people)) err('people', 'must be an array');
+		else
+			data.people.forEach((person: unknown, i: number) => {
+				if (!isObj(person) || typeof person.id !== 'string' || !ID_RE.test(person.id) || typeof person.name !== 'string')
+					return err(`people[${i}]`, 'needs a lowercase-dashed id and a name');
+				if (personIds.has(person.id)) err(`people[${i}].id`, `duplicate person "${person.id}"`);
+				personIds.add(person.id);
+			});
+	}
+	for (const [ref, path] of withs) if (!personIds.has(ref)) err(path, `unknown person id "${ref}"`);
 
 	return errors.length > 0 ? { ok: false, errors } : { ok: true, forest: data as unknown as Forest };
 }
@@ -215,4 +243,9 @@ export function relatedness(groveA: string, groveB: string): number {
 	const a = forest.groves.find((g) => g.id === groveA);
 	const b = forest.groves.find((g) => g.id === groveB);
 	return a?.near[groveB] ?? b?.near[groveA] ?? 0;
+}
+
+/** The items a person worked on, in file order. */
+export function itemsWith(personId: string): FoundItem[] {
+	return allItems().filter((found) => found.item.with?.includes(personId));
 }

@@ -30,6 +30,24 @@
 			}
 		]
 	},
+	"people": [
+		{
+			"id": "eleanor-collier",
+			"name": "Eleanor Collier"
+		},
+		{
+			"id": "michelle-jia",
+			"name": "Michelle Jia"
+		},
+		{
+			"id": "michelle-pera-mcghee",
+			"name": "Michelle Pera-McGhee"
+		},
+		{
+			"id": "vishesh-gupta",
+			"name": "Vishesh Gupta"
+		}
+	],
 	"groves": [
 		{
 			"id": "data-stories",
@@ -51,6 +69,9 @@
 							"kind": "article",
 							"title": "love songs in pop music",
 							"blurb": "an interactive, data-driven essay on love songs in pop music, published with The Pudding.",
+							"with": [
+								"michelle-jia"
+							],
 							"date": "2024-11",
 							"links": [
 								{
@@ -265,6 +286,9 @@
 							"kind": "video",
 							"title": "\"This can't end well\": MrBeast's Dark Origin Story",
 							"blurb": "",
+							"with": [
+								"michelle-jia"
+							],
 							"links": [
 								{
 									"label": "watch on YouTube",
@@ -376,6 +400,9 @@
 							"kind": "video",
 							"title": "Why coffee makes you more tired: from data visualization to seeing systems | EYEO Festival 2022 Talk",
 							"blurb": "",
+							"with": [
+								"vishesh-gupta"
+							],
 							"links": [
 								{
 									"label": "watch on YouTube",
@@ -439,6 +466,9 @@
 							"kind": "video",
 							"title": "The WEIRD Story of Ugly Notes in Pop Songs",
 							"blurb": "",
+							"with": [
+								"michelle-pera-mcghee"
+							],
 							"links": [
 								{
 									"label": "watch on YouTube",
