@@ -281,8 +281,9 @@
 					]
 				},
 				{
-					"id": "the-structures-of-creativity",
-					"title": "the structures of creativity",
+					"id": "understanding-creativity",
+					"title": "understanding creativity",
+					"originalTitle": "the structures of creativity",
 					"blurb": "",
 					"items": [
 						{
@@ -433,8 +434,9 @@
 					]
 				},
 				{
-					"id": "the-structure-behind-music",
-					"title": "the structure behind music",
+					"id": "understanding-music",
+					"title": "understanding music",
+					"originalTitle": "the structure behind music",
 					"blurb": "",
 					"items": [
 						{
@@ -554,8 +556,8 @@
 					]
 				},
 				{
-					"id": "uncategorized",
-					"title": "(it turns out not all my videos fit well into a category...)",
+					"id": "more-videos",
+					"title": "more videos",
 					"blurb": "",
 					"items": [
 						{
@@ -585,14 +587,7 @@
 								"views": "448",
 								"duration": "2:09"
 							}
-						}
-					]
-				},
-				{
-					"id": "more-videos",
-					"title": "more videos",
-					"blurb": "",
-					"items": [
+						},
 						{
 							"id": "information-hole",
 							"kind": "video",

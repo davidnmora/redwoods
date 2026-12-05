@@ -33,6 +33,8 @@ export interface Item {
 export interface Tree {
 	id: string;
 	title: string;
+	/** Where the title was shortened: the name as it is at the source (e.g. the YouTube channel section). */
+	originalTitle?: string;
 	blurb: string;
 	items: Item[];
 }

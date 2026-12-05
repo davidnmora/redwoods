@@ -30,3 +30,10 @@ Tag a piece with `"with": ["michelle-jia"]` on the item. Each person who is tagg
 item becomes a squirrel in the forest: it waits by the nearest piece it is tagged on, follows you
 round that tree if you pass close, and catches up when you visit another piece of theirs. A person
 with no tagged items is kept in the list but does not appear.
+
+## Short tree titles
+
+Tree titles show in the place bar and over the trees in the zoomed-out view, so keep them short.
+Where a title was shortened from its source, keep the source's wording in `originalTitle` (for
+example the YouTube channel section "the structures of creativity" is the tree "understanding
+creativity"). It is a note for you; the site does not show it.
