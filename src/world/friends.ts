@@ -5,7 +5,7 @@
 // They move by the same rules as you do (motion.ts), steered by the autopilot.
 
 import type * as THREE from 'three';
-import { itemsWith, type Forest } from '../content/forest';
+import { findItem, itemsWith, type Forest } from '../content/forest';
 import { createSquirrel, squirrelParams } from '../fauna/squirrel';
 import type { Painter, Stage } from '../paint/painter';
 import { resolve } from '../params/schema';
@@ -31,6 +31,7 @@ const IDLE: Input = { x: 0, y: 0, jump: false };
 type Mode = 'waiting' | 'following' | 'going';
 
 interface Friend {
+	id: string;
 	name: string;
 	items: string[];
 	/** The piece they are currently keeping to. */
@@ -67,15 +68,19 @@ export function createFriends(ctx: FriendsContext) {
 	const friends: Friend[] = [];
 
 	/** The place on a piece's limb where a friend sits: just outward of the string. */
-	const seat = (itemId: string) => {
+	const seat = (itemId: string, personId: string) => {
 		const spot = hangings.spot(itemId);
 		if (!spot) return null;
 		const perch = world.perches[spot.perch];
-		const x = Math.max(perch.minX + 0.2, Math.min(perch.maxX - 0.2, spot.x + perch.dir * 1.3));
+		// Several people on one piece sit in a row out along the limb, not on top of each other
+		// (and not where you stand, which is on the trunk side of the string).
+		const place = Math.max(0, findItem(itemId)?.item.with?.indexOf(personId) ?? 0);
+		const offset = 1.3 + place * 1.5;
+		const x = Math.max(perch.minX + 0.2, Math.min(perch.maxX - 0.2, spot.x + perch.dir * offset));
 		return { x, y: perch.yAt(x), z: perch.zAt(x) + 0.3, perch: spot.perch, dir: perch.dir };
 	};
 	const settle = (f: Friend, itemId: string) => {
-		const s = seat(itemId);
+		const s = seat(itemId, f.id);
 		if (!s) return;
 		f.at = itemId;
 		f.state.hold = { kind: 'perch', perch: s.perch };
@@ -99,13 +104,13 @@ export function createFriends(ctx: FriendsContext) {
 	(ctx.forest.people ?? []).forEach((person, index) => {
 		const items = itemsWith(person.id)
 			.map((found) => found.item.id)
-			.filter((id) => seat(id));
+			.filter((id) => seat(id, person.id));
 		if (items.length === 0) return;
 		// nearest piece to where you start
 		let first = items[0];
 		let nearest = Infinity;
 		for (const id of items) {
-			const s = seat(id)!;
+			const s = seat(id, person.id)!;
 			const d = Math.hypot(s.x - ctx.start.x, s.y - ctx.start.y);
 			if (d < nearest) {
 				nearest = d;
@@ -128,6 +133,7 @@ export function createFriends(ctx: FriendsContext) {
 		}
 		ctx.host.appendChild(label);
 		const friend: Friend = {
+			id: person.id,
 			name: person.name,
 			items,
 			at: first,
@@ -159,7 +165,7 @@ export function createFriends(ctx: FriendsContext) {
 			// well as having it in focus: where cards crowd, a neighbour may hold the focus.)
 			for (const id of f.items) {
 				if (id === f.at) continue;
-				const there = seat(id);
+				const there = seat(id, f.id);
 				if (!there) continue;
 				const close = you.hold.kind !== 'air' && Math.hypot(you.x - there.x, you.y - there.y) < 5;
 				if (id === focusId || close) {
@@ -173,7 +179,7 @@ export function createFriends(ctx: FriendsContext) {
 				// only through this tree: if you leave it, they go back to their piece
 				f.apart = nearestTrunk(world, s.x) === yourTree || gap < 9 ? 0 : f.apart + dt;
 				if (f.apart > 1.2) {
-					const home = seat(f.at)!;
+					const home = seat(f.at, f.id)!;
 					send(f, { x: home.x, y: home.y }, 'going');
 				} else if (gap > KEEP) {
 					send(f, { x: you.x - you.facing * 1.6, y: you.y }, 'following');
