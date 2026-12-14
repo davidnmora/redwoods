@@ -7,7 +7,7 @@
 
 import { site } from '../util/url';
 import * as THREE from 'three';
-import type { Forest, Item } from '../content/forest';
+import { SIZE_SCALE, type Forest, type Item } from '../content/forest';
 import type { Climbable } from './climb';
 import type { SquirrelState } from './motion';
 import './hangings.css';
@@ -62,6 +62,8 @@ const FOG_FROM = 14; // below the tallest tip, where cards begin to fade
 const FOG_TO = 4;
 const CROWN_TOP = 12; // nothing hangs in the top of the tree
 const SPACING = 4.5;
+const RISE = 3.2; // the most one card hangs above the one before it in its tree's list
+const HEIGHT_PULL = 0.5; // how firmly a card keeps to its place in that order, against the scatter
 const TEXT_W = 330;
 // zoomed out: cards keep a floor on screen, and grow under the pointer
 const OV_FROM = 0.3; // below this, focus is decided as close in; above OV_TO, nothing is focused
@@ -95,26 +97,47 @@ function pictureOf(item: Item) {
 	return item.media.find((m) => m.type === 'image' || m.type === 'gif');
 }
 
+interface CardSize {
+	w: number;
+	h: number;
+	/** The item's own size (sm..xl) as a scale; 1 is md. */
+	k: number;
+}
+
 /** Design pixels, border box. */
-function cardSize(item: Item): { w: number; h: number } {
-	if (item.kind === 'short') return { w: 190, h: 332 };
-	if (!pictureOf(item)) return { w: 200, h: 120 };
+function cardSize(item: Item): CardSize {
+	const k = SIZE_SCALE[item.size ?? 'md'];
+	if (item.kind === 'short') return { w: 190 * k, h: 332 * k, k };
+	if (!pictureOf(item)) return { w: 200 * k, h: 120 * k, k };
 	// 16:9 for videos, 4:3 for the rest
-	return { w: 300, h: item.kind === 'video' ? 300 * (9 / 16) + 12 : 300 * 0.75 + 12 };
+	return { w: 300 * k, h: (item.kind === 'video' ? 300 * (9 / 16) + 12 : 300 * 0.75 + 12) * k, k };
 }
 
 function place(
 	id: string,
 	perches: number[],
-	taken: { x: number; y: number }[],
+	taken: { x: number; y: number; k: number }[],
 	used: number[],
-	size: { w: number; h: number },
+	size: CardSize,
 	world: Climbable,
-	ceiling: number
+	ceiling: number,
+	/** Where the card's centre would like to be, by its place in the tree's list. */
+	want: number,
+	/** The centre of the card before it in the list: this one hangs higher. */
+	above: number
 ): Spot | null {
 	let best: Spot | null = null;
 	let bestScore = Infinity;
-	for (const spacing of [SPACING, SPACING * 0.6, 0]) {
+	// Keep the order and the cards apart if we can; else let the order slip before letting them
+	// overlap (a busy tree runs out of room higher up).
+	const tries = [
+		{ spacing: SPACING, ordered: true },
+		{ spacing: SPACING * 0.6, ordered: true },
+		{ spacing: SPACING * 0.6, ordered: false },
+		{ spacing: 0, ordered: true },
+		{ spacing: 0, ordered: false }
+	];
+	for (const { spacing, ordered } of tries) {
 		for (let k = 0; k < 48; k++) {
 			const r = (n: number) => hash(`${id}:${k}:${n}`);
 			const pi = perches[Math.floor(r(0) * perches.length)];
@@ -124,8 +147,10 @@ function place(
 			const string = 1.4 + 0.8 * r(2);
 			const centre = y - string - size.h / PX / 2;
 			if (y > ceiling - CROWN_TOP || centre - size.h / PX / 2 < 1.5) continue;
-			if (taken.some((t) => Math.hypot(t.x - x, t.y - centre) < spacing)) continue;
-			const score = r(3) * 0.6 + (y / ceiling) * 1.1 + (used[perch.dir > 0 ? 1 : 0] > used[perch.dir > 0 ? 0 : 1] ? 0.3 : 0);
+			if (ordered && centre < above) continue;
+			if (taken.some((t) => Math.hypot(t.x - x, t.y - centre) < (spacing * (t.k + size.k)) / 2)) continue;
+			const score =
+				r(3) * 0.6 + Math.abs(centre - want) * HEIGHT_PULL + (used[perch.dir > 0 ? 1 : 0] > used[perch.dir > 0 ? 0 : 1] ? 0.3 : 0);
 			if (score < bestScore) {
 				bestScore = score;
 				best = { perch: pi, dir: perch.dir, x, y, z: perch.zAt(x), string };
@@ -231,19 +256,33 @@ export function createHangings(ctx: HangingsContext): Hangings {
 					.map((p) => p.i);
 			}
 			if (perches.length === 0) continue;
-			const taken: { x: number; y: number }[] = [];
+			const taken: { x: number; y: number; k: number }[] = [];
 			const used = [0, 0];
+			// A tree's list reads from the ground up: the first piece hangs lowest, each one after it
+			// a little higher, as far as the limbs allow.
+			const heights = perches.flatMap((pi) => {
+				const p = world.perches[pi];
+				return [0.35, 0.85].map((along) => p.yAt(p.rootX + (p.tipX - p.rootX) * along));
+			});
+			const low = Math.min(...heights);
+			const high = Math.max(low, Math.min(Math.max(...heights), ceiling - CROWN_TOP));
+			const rise = Math.min(RISE, (high - low) / Math.max(1, tree.items.length - 1));
+			let above = -Infinity;
+			let placed = 0;
 			for (const item of tree.items) {
 				const size = cardSize(item);
-				const spot = place(item.id, perches, taken, used, size, world, ceiling);
+				const want = low - 2.5 + rise * placed++;
+				const spot = place(item.id, perches, taken, used, size, world, ceiling, want, above);
 				if (!spot) continue;
 				used[spot.dir > 0 ? 1 : 0]++;
 				const cy = spot.y - spot.string - size.h / PX / 2;
-				taken.push({ x: spot.x, y: cy });
+				above = Math.max(above, cy + 0.25);
+				taken.push({ x: spot.x, y: cy, k: size.k });
 
 				const root = el('div', 'hang');
 				root.dataset.itemId = item.id;
 				root.dataset.world = `${spot.x.toFixed(2)},${spot.y.toFixed(2)}`;
+				root.dataset.cy = cy.toFixed(2);
 				const sway = el('div', 'sway', root);
 				const stringPx = spot.string * PX;
 				const string = el('div', 'string', sway);
@@ -466,7 +505,8 @@ export function createHangings(ctx: HangingsContext): Hangings {
 			const grow = 1 + (GROW - 1) * h.a * h.a * (3 - 2 * h.a);
 			let s = (ppu / PX) * grow;
 			if (ovBlend > 0) {
-				const floor = (h.item.kind === 'short' ? FLOOR_SHORT : FLOOR_W) / h.w;
+				// h.w already carries the item's size, so a bigger card keeps a bigger floor
+				const floor = (h.item.kind === 'short' ? FLOOR_SHORT / 190 : FLOOR_W / (pictureOf(h.item) ? 300 : 200));
 				if (floor > s) s += (floor - s) * ovBlend;
 			}
 

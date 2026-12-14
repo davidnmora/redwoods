@@ -2,6 +2,11 @@ import forestJson from '../../content/forest.json';
 
 export type ItemKind = 'video' | 'short' | 'project' | 'article' | 'talk' | 'tool';
 export type MediaType = 'image' | 'gif' | 'video' | 'youtube';
+export type Size = 'sm' | 'md' | 'lg' | 'xl';
+
+/** How big a card hangs for each size; md is the size cards were before there were sizes. */
+export const SIZE_SCALE: Record<Size, number> = { sm: 0.72, md: 1, lg: 1.3, xl: 1.65 };
+export const KINDS: readonly ItemKind[] = ['video', 'short', 'project', 'article', 'talk', 'tool'];
 
 export interface Link {
 	label: string;
@@ -18,6 +23,8 @@ export interface Media {
 export interface Item {
 	id: string;
 	kind: ItemKind;
+	/** How big its card hangs. Left out means md. */
+	size?: Size;
 	title: string;
 	blurb: string;
 	/** YYYY or YYYY-MM */
@@ -71,7 +78,6 @@ export interface Forest {
 
 export type ValidationResult = { ok: true; forest: Forest } | { ok: false; errors: string[] };
 
-const KINDS: readonly string[] = ['video', 'short', 'project', 'article', 'talk', 'tool'];
 const MEDIA_TYPES: readonly string[] = ['image', 'gif', 'video', 'youtube'];
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}(-(0[1-9]|1[0-2]))?$/;
@@ -152,8 +158,10 @@ export function validateForest(data: unknown): ValidationResult {
 					const ip = `${tp}.items[${ii}]`;
 					if (!isObj(it)) return err(ip, 'must be an object');
 					claim(it.id, ip);
-					if (typeof it.kind !== 'string' || !KINDS.includes(it.kind))
+					if (typeof it.kind !== 'string' || !(KINDS as readonly string[]).includes(it.kind))
 						err(`${ip}.kind`, `must be one of ${KINDS.join('|')}`);
+					if (it.size !== undefined && !(typeof it.size === 'string' && it.size in SIZE_SCALE))
+						err(`${ip}.size`, `must be one of ${Object.keys(SIZE_SCALE).join('|')}`);
 					str(it, 'title', ip, false);
 					str(it, 'blurb', ip);
 					if (it.date !== undefined && (typeof it.date !== 'string' || !DATE_RE.test(it.date)))

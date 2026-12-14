@@ -40,7 +40,7 @@ A personal site as a small redwood forest, painted live in watercolor and pencil
 
 | Topic | Decision |
 | --- | --- |
-| Stack | Vite + TypeScript + Three.js, no UI framework for the world (reviewed 2026-12-05: the DOM layer is a handful of small modules writing transforms). The content authoring tool, when built, may be Svelte, as its own dev-only page. Tweakpane for dev panels. |
+| Stack | Vite + TypeScript + Three.js, no UI framework for the world (reviewed 2026-12-05, again 2026-12-13: the DOM layer is a handful of small modules writing transforms). Svelte 5 only for the dev-only content editor (`/edit/`), kept out of the built site. Tweakpane for dev panels. |
 | Three.js | Plumbing only (scene graph, matrices, buffers, render targets). Shaders and passes are ours. |
 | World shape | Side-on. Trunks, limbs, jumps between them. Up means climb. |
 | Navigation | One movement system, several drivers: keys; drag or tap (route-finding plays the same inputs); the opening and the collaborators use it too. |
@@ -56,8 +56,11 @@ Roughly in order of how much they would be noticed.
 - **Route-finding is greedy** (`src/world/autopilot.ts`): no search over the trunks, limbs and
   bridges. It can stall; collaborators that stall simply appear at their destination.
 - **Cards crowd** in the busy YouTube trees, close in and especially zoomed out.
-- **Authoring UI** for content (dev-only): add, edit and move items and trees, tag
-  collaborators, save to `content/forest.json` through the existing dev save endpoint.
+- **Content editor** (`/edit/`, dev-only) edits titles, blurbs, kind, size, date and
+  collaborators, and reorders and moves pieces between trees. Not yet: adding or removing pieces
+  and trees, links and media, moving trees between groves, undo.
+- **A busy tree runs out of room** for its list order: in `more-videos` the last pieces hang
+  lower than the order asks.
 - **The plain-HTML layer:** the same content as real markup for no-WebGL, reduced motion, screen
   readers and search engines.
 - **Squirrel:** legs are one stretchy bone (no elbow or knee); the far-side legs are hidden in a

@@ -1,7 +1,7 @@
 # content
 
-`forest.json` is the single source of truth for the site. Edit it by hand or through the dev-only authoring UI
-(which rewrites the whole file). Types and validation live in `src/content/forest.ts`; an invalid file throws at import.
+`forest.json` is the single source of truth for the site. Edit it by hand or in the dev-only editor at `/edit/` (`npm run dev`), which
+rewrites the whole file on Save. Types and validation live in `src/content/forest.ts`; an invalid file throws at import.
 
 ## Structure
 
@@ -10,6 +10,9 @@
 - `groves`: family circles. Each has `trees`; each tree has `items`.
 - A grove's `near` maps other grove ids to 0..1 (1 = neighbours). List each pair once; it is symmetric.
 - Item `kind`: video, short, project, article, talk or tool. `date` is `YYYY` or `YYYY-MM`, or omitted.
+- Item `size`: sm, md, lg or xl, how big its card hangs. Omitted means md.
+- A tree's `items` hang in order from the ground up: the first lowest, each next one higher, as
+  far as the limbs allow.
 - Item `media`: `image`/`gif`/`video` with `src` as `/media/<itemId>/<file>` (files live in `public/media/`), or
   `youtube` with the 11 character video id. `alt` is required text, even if short.
 - Optional `related: ["<itemId>"]` links an item to another one (for example a project and its video).

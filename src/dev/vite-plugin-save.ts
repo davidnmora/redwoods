@@ -66,6 +66,9 @@ export function saveJson(): Plugin {
 						await mkdir(dirname(file), { recursive: true });
 						recent.set(file, Date.now());
 						await writeFile(file, JSON.stringify(data, null, '\t') + '\n');
+						// No hot update goes out for this write (see above), so drop the old copy by hand:
+						// a page that loads after this gets what was just saved.
+						for (const env of Object.values(server.environments)) env.moduleGraph.onFileChange(file);
 						return send(res, 200, { ok: true, path });
 					}
 					if (req.method === 'DELETE') {

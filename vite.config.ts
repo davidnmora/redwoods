@@ -1,5 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { saveJson } from './src/dev/vite-plugin-save';
 
@@ -17,7 +18,8 @@ function pages(dir: string, out: Record<string, string> = {}) {
 // github.io address. When it moves to its own domain, build with SITE_BASE=/ instead.
 export default defineConfig(({ command }) => ({
 	base: process.env.SITE_BASE ?? (command === 'build' ? '/redwoods/' : '/'),
-	plugins: [saveJson()],
+	// Svelte is for the content editor (/edit/, dev only); nothing in the built site uses it.
+	plugins: [svelte(), saveJson()],
 	build: {
 		outDir: 'docs',
 		emptyOutDir: true,

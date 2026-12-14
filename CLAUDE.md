@@ -9,7 +9,7 @@ in the same commit when a change makes them wrong.
 ## Run
 
 Node 22 (`nvm use`). `npm run dev` (site at `/`, labs at `/lab/`), `npm run check` (types),
-`npm run build`.
+`npm run build`. `/edit/` (dev only) edits `content/forest.json` as tables and saves it.
 
 `docs/` is the built site, served by GitHub Pages from `main` at `/redwoods/`. Never edit it by
 hand. `npm run build` rewrites it; commit it when a change should go live. Name pages and files

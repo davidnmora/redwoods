@@ -605,6 +605,9 @@ function placeGuide() {
 // for poking at from the console and from tests
 Object.assign(window, { __squirrel: squirrel, __world: world, __friends: friends, __overview: setOverview });
 
+// The content editor (/edit/) says when it has saved, so a forest left open beside it follows.
+if (import.meta.env.DEV) new BroadcastChannel('redwoods-content').onmessage = () => location.reload();
+
 // `/?tune` puts the sliders over the real thing: movement and look change as you play.
 if (new URLSearchParams(location.search).has('tune')) {
 	void import('./params/panel').then(({ createPane, createPanel }) => {
